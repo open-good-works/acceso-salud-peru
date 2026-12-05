@@ -4,180 +4,210 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Acceso a salud en Perú</title>
+<meta name="description" content="Tiempo de viaje estimado desde cada centro poblado del Perú a la posta y al hospital público más cercanos, con población estimada.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="leaflet.css">
 <style>
 /* VOICE: calm public-health atlas, plain Spanish, every number traceable to its source.
-   IDEA: a ministry field map pinned to the wall: land, every village dot, every health post.
-   PICTURE: the map itself, full height; villages coloured by how far the nearest care is.
-   COLOUR and TYPE: paper land on grey-blue sea, navy for care, teal to red for distance; Archivo + Source Sans 3.
-   LAYOUT: map fills the screen, a side panel on the right (stacks under the map on phones). */
+   IDEA: a ministry field map pinned to the wall, with a planner's worksheet beside it.
+   PICTURE: the map itself, full height; villages coloured by travel time to care, sized by people.
+   COLOUR and TYPE: paper land on grey-blue sea, navy for care, teal to red for time; Archivo + Source Sans 3.
+   LAYOUT: map left, panel right with controls then tabs (ranking, layers, data); stacks on phones. */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#121719);--ink:light-dark(#14202b,#e6ecef);--mute:light-dark(#5b6872,#9aa7b0);
---line:light-dark(#e3e7ea,#263036);--sea:light-dark(#d9e2e7,#0c1113);--land:light-dark(#fbfaf7,#1b2327);--care:light-dark(#1d3a6e,#a9c8ff);
---b0:#2a9d8f;--b1:#e9c46a;--b2:#f08a24;--b3:#c1121f;--chip:light-dark(#f1f4f6,#1d262b)}
+--line:light-dark(#e3e7ea,#263036);--sea:light-dark(#d9e2e7,#0c1113);--land:light-dark(#fbfaf7,#1b2327);--care:light-dark(#1d3a6e,#a9c8ff);--chip:light-dark(#f1f4f6,#1d262b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
-.app{display:grid;grid-template-columns:minmax(0,1fr) 400px;height:100vh}
-#map{background:var(--sea);height:100%}
-aside{overflow-y:auto;border-left:1px solid var(--line);padding:24px 22px 40px}
-h1{font:800 30px/1.08 Archivo,sans-serif;margin:0 0 10px;text-wrap:balance}
-h2{font:600 18px/1.2 Archivo,sans-serif;margin:26px 0 10px}
-p{margin:0 0 10px}.mute{color:var(--mute);font-size:14px}
-.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 4px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 420px;height:100vh}
+.mapwrap{position:relative}#map{background:var(--sea);height:100%}
+aside{overflow-y:auto;border-left:1px solid var(--line);padding:22px 22px 40px}
+h1{font:800 28px/1.1 Archivo,sans-serif;margin:0 0 10px;text-wrap:balance}
+h2{font:600 17px/1.2 Archivo,sans-serif;margin:22px 0 8px}h3{font:600 16px/1.2 Archivo,sans-serif;margin:18px 0 6px}
+p{margin:0 0 10px}.mute{color:var(--mute);font-size:14px}small{font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 4px}
 .kpi{background:var(--chip);border-radius:10px;padding:10px}
-.kpi b{display:block;font:800 clamp(20px,2.4vw,26px)/1.1 Archivo,sans-serif;white-space:nowrap}
+.kpi b{display:block;font:800 clamp(19px,2.2vw,24px)/1.1 Archivo,sans-serif;white-space:nowrap}
 .kpi span{font-size:13px;color:var(--mute);line-height:1.25;display:block;margin-top:4px}
-.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--chip);border-radius:10px;padding:4px;gap:4px}
-.seg button{font:600 15px "Source Sans 3",sans-serif;border:0;border-radius:8px;padding:10px 6px;min-height:44px;background:transparent;color:var(--ink);cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 3px #0003}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--care);outline-offset:2px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 0 4px;font-size:14px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--chip);border-radius:10px;padding:4px;gap:4px}
+.seg button{font:600 15px "Source Sans 3",sans-serif;border:0;border-radius:8px;padding:8px 6px;min-height:44px;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true],.seg button[aria-selected=true]{background:var(--bg);box-shadow:0 1px 3px #0003}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 10px;margin-top:10px}
+.ctl label{font-size:14px;color:var(--mute);display:block;margin-bottom:3px}
+select,input[type=search]{width:100%;font:16px "Source Sans 3",sans-serif;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+button:focus-visible,input:focus-visible,select:focus-visible,tr[tabindex]:focus-visible{outline:2px solid var(--care);outline-offset:2px}
+.btn{font:600 15px "Source Sans 3",sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 4px;font-size:14px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
-label.chk{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer}
-label.chk input{width:20px;height:20px;accent-color:var(--care)}
+label.chk{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer;color:var(--ink);font-size:16px}
+label.chk input{width:20px;height:20px;accent-color:var(--care);flex:none}
 .sym{width:16px;height:16px;flex:none;display:inline-grid;place-items:center}
-.range{display:flex;align-items:center;gap:10px;margin-top:6px}.range input{flex:1;accent-color:var(--care)}
-.range output{font-weight:600;white-space:nowrap;min-width:64px;text-align:right}
-.search{position:relative}.search input{width:100%;font:16px "Source Sans 3",sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+.tabs{margin-top:22px;position:sticky;top:-22px;background:var(--bg);padding:8px 0;z-index:2}
 #hits{list-style:none;margin:4px 0 0;padding:0}#hits button{width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:8px 6px;border-radius:8px;cursor:pointer;font:15px "Source Sans 3",sans-serif;min-height:40px}
 #hits button:hover{background:var(--chip)}#hits small{color:var(--mute)}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th{text-align:left;font-weight:600;color:var(--mute);padding:4px 0;border-bottom:1px solid var(--line)}
-td{padding:5px 0;border-bottom:1px solid var(--line);vertical-align:middle}
-td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;padding-left:8px}
-tr.dep{cursor:pointer}tr.dep:hover td{background:var(--chip)}
-.bar{height:8px;background:var(--chip);border-radius:4px;overflow:hidden;min-width:60px}.bar>div{height:100%;background:var(--b3)}
-details{margin-top:24px;font-size:15px}summary{cursor:pointer;font-weight:600;min-height:32px}
+td{padding:6px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+th.n,td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;padding-left:8px}
+tr[tabindex]{cursor:pointer}tr[tabindex]:hover td{background:var(--chip)}
+.bar{height:6px;background:var(--chip);border-radius:3px;overflow:hidden;margin-top:3px}.bar>div{height:100%;background:#c1121f}
+details{margin:10px 0;font-size:15px}summary{cursor:pointer;font-weight:600;min-height:32px}
+.note{background:var(--chip);border-radius:10px;padding:10px 12px;font-size:15px}
 a{color:var(--care)}
-#load{position:absolute;z-index:1000;left:50%;top:16px;transform:translateX(-50%);background:var(--bg);color:var(--ink);padding:8px 14px;border-radius:20px;box-shadow:0 2px 10px #0003;font-size:14px}
+#load{position:absolute;z-index:1000;left:50%;top:16px;transform:translateX(-50%);background:var(--bg);color:var(--ink);padding:8px 14px;border-radius:20px;box-shadow:0 2px 10px #0003;font-size:14px;white-space:nowrap}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:2000}
 .leaflet-container{font:15px/1.4 "Source Sans 3",sans-serif;background:var(--sea)}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--bg);color:var(--ink)}
-.leaflet-popup-content{margin:12px 14px;min-width:220px}.pop h3{font:600 17px/1.2 Archivo,sans-serif;margin:0 0 4px}
+.leaflet-popup-content{margin:12px 14px;min-width:220px}.pop h3{margin:0 0 4px}
 .pop .row{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:6px;margin-top:6px}
 .pop .row b{white-space:nowrap}
-@media(max-width:800px){.app{grid-template-columns:1fr;grid-template-rows:62vh auto;height:auto}aside{border-left:0;border-top:1px solid var(--line)}h1{font-size:26px}}
+@media(max-width:860px){.app{grid-template-columns:1fr;grid-template-rows:58vh auto;height:auto}aside{border-left:0;border-top:1px solid var(--line);padding:18px 16px 40px}h1{font-size:24px}.tabs{top:0}}
+@media(max-width:400px){.ctl{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="app">
-<div style="position:relative"><div id="map" role="region" aria-label="Mapa de acceso a salud"></div><div id="load">Cargando datos…</div></div>
+<div class="mapwrap"><div id="map" role="region" aria-label="Mapa de acceso a salud"></div><div id="load">Cargando datos…</div></div>
 <aside>
 <h1 id="title">¿Cuánto se tarda en llegar a la posta de salud?</h1>
-<p id="lead"></p>
+<p id="lead" class="mute"></p>
 <div class="kpis" id="kpis"></div>
+<details><summary>Cómo leer este mapa</summary>
+<ul style="padding-left:18px;margin:6px 0">
+<li>Cada punto es un <b>centro poblado</b> (pueblo, caserío o comunidad). Su color dice cuánto se tarda en llegar al establecimiento de salud público más cercano; su tamaño, cuánta gente vive allí.</li>
+<li>Los <b>cuadrados azules con cruz</b> son hospitales; los <b>puntos azules</b>, postas y centros de salud.</li>
+<li>Toca un punto para ver el detalle. Elige un departamento, provincia o distrito para ver solo esa zona y su ranking.</li>
+<li>Los tiempos son <b>estimaciones</b> de un modelo, no mediciones: sirven para comparar lugares, no para planear un viaje.</li>
+</ul></details>
 
 <h2>Llegar a</h2>
-<div class="seg" role="group" aria-label="Tipo de establecimiento">
-<button id="mPosta" aria-pressed="true">Posta o centro de salud</button>
-<button id="mHosp" aria-pressed="false">Hospital</button>
-</div>
+<div class="seg" role="group" aria-label="Tipo de establecimiento"><button id="mPosta" aria-pressed="true">Posta o centro de salud</button><button id="mHosp" aria-pressed="false">Hospital</button></div>
 <h2>Cómo se viaja</h2>
-<div class="seg" role="group" aria-label="Forma de viaje">
-<button id="tCar" aria-pressed="true">Vehículo o bote</button>
-<button id="tWalk" aria-pressed="false">A pie</button>
+<div class="seg" role="group" aria-label="Forma de viaje"><button id="tCar" aria-pressed="true">Vehículo o bote</button><button id="tWalk" aria-pressed="false">A pie</button></div>
+<div class="ctl">
+<div><label for="fDep">Departamento</label><select id="fDep"><option value="">Todo el Perú</option></select></div>
+<div><label for="fProv">Provincia</label><select id="fProv" disabled><option value="">Todas</option></select></div>
+<div><label for="fDist">Distrito</label><select id="fDist" disabled><option value="">Todos</option></select></div>
+<div><label for="fTh">Considerar lejos si es más de</label><select id="fTh"></select></div>
 </div>
+<label class="chk" style="margin-top:6px"><input type="checkbox" id="onlyFar"><span>Mostrar solo los centros poblados lejanos</span></label>
 <div class="legend" id="legend"></div>
-<div class="range"><label for="minKm" class="mute">Mostrar solo a más de</label><input type="range" id="minKm" min="0" max="480" step="15" value="0"><output id="minOut">0 min</output></div>
 
+<div class="tabs"><div class="seg" role="tablist" aria-label="Secciones">
+<button role="tab" id="tab-rank" aria-selected="true" aria-controls="p-rank">Ranking</button>
+<button role="tab" id="tab-map" aria-selected="false" aria-controls="p-map">Capas</button>
+<button role="tab" id="tab-data" aria-selected="false" aria-controls="p-data">Datos y método</button>
+</div></div>
+
+<section id="p-rank" role="tabpanel" aria-labelledby="tab-rank">
+<p class="mute" id="rankNote"></p>
+<div class="seg" role="group" aria-label="Agrupar por"><button id="gArea" aria-pressed="true">Por zona</button><button id="gVill" aria-pressed="false">Por centro poblado</button></div>
+<div class="btns"><button class="btn" id="dlCsv">Descargar CSV</button><button class="btn" id="cpCsv">Copiar CSV</button></div>
+<table id="rank"><thead></thead><tbody></tbody></table>
+<p class="mute" id="rankMore"></p>
+</section>
+
+<section id="p-map" role="tabpanel" aria-labelledby="tab-map" hidden>
 <h2>Capas</h2>
 <label class="chk"><input type="checkbox" id="lVill" checked><span>Centros poblados</span></label>
 <label class="chk"><input type="checkbox" id="lPub" checked><span class="sym"><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="var(--care)" stroke="#fff" stroke-width="1.5"/></svg></span><span>Postas y centros de salud públicos</span></label>
-<label class="chk"><input type="checkbox" id="lHosp" checked><span class="sym"><svg width="16" height="16"><rect x="1" y="1" width="14" height="14" rx="2" fill="var(--care)"/><path d="M8 4v8M4 8h8" stroke="#fff" stroke-width="2.4"/></svg></span><span>Hospitales (categoría II y III)</span></label>
-<label class="chk"><input type="checkbox" id="lOther"><span class="sym"><svg width="12" height="12"><circle cx="6" cy="6" r="3.5" fill="#8a96a0"/></svg></span><span>Otros (privados, consultorios, laboratorios)</span></label>
-
+<label class="chk"><input type="checkbox" id="lHosp" checked><span class="sym"><svg width="16" height="16"><rect x="1" y="1" width="14" height="14" rx="2" fill="var(--care)"/><path d="M8 4v8M4 8h8" stroke="#fff" stroke-width="2.4"/></svg></span><span>Hospitales públicos (II-1 a III-2)</span></label>
+<label class="chk"><input type="checkbox" id="lOther"><span class="sym"><svg width="12" height="12"><circle cx="6" cy="6" r="3.5" fill="#8a96a0"/></svg></span><span>Otros: EsSalud, FF.AA. y policía, privados, laboratorios</span></label>
 <h2>Buscar un centro poblado</h2>
-<div class="search"><input id="q" type="search" placeholder="Ej. Pandishari" autocomplete="off" aria-label="Buscar centro poblado"><ul id="hits"></ul></div>
+<input id="q" type="search" placeholder="Ej. Pandishari" autocomplete="off" aria-label="Buscar centro poblado"><ul id="hits"></ul>
+</section>
 
-<h2 id="depTitle">Por departamento</h2>
-<p class="mute" id="depNote"></p>
-<table><thead><tr><th>Departamento</th><th></th><th class="n">Personas</th><th class="n">%</th></tr></thead><tbody id="deps"></tbody></table>
-
+<section id="p-data" role="tabpanel" aria-labelledby="tab-data" hidden>
+<p class="note" id="asof"></p>
 <h2>Descargas</h2>
-<p class="mute">Para Google My Maps, Google Earth o QGIS.</p>
 <ul style="padding-left:18px;margin:0">
-<li><a href="datos/descargas/2000_centros_poblados_mas_lejos_de_posta.kml">2,000 centros poblados habitados más lejos de una posta (KML)</a></li>
-<li><a href="datos/descargas/centros_poblados_tiempo_a_salud.geojson.zip">Todos los centros poblados con tiempos y población (GeoJSON, zip)</a></li>
-<li><a href="datos/descargas/establecimientos_salud_activos.geojson">Establecimientos de salud activos (GeoJSON)</a></li>
+<li><a href="datos/descargas/centros_poblados_acceso_salud.csv.zip">Centros poblados con tiempos y población (CSV, zip)</a>, para Excel</li>
+<li><a href="datos/descargas/centros_poblados_acceso_salud.geojson.zip">Lo mismo en GeoJSON (zip)</a>, para QGIS o Google Earth Pro</li>
+<li><a href="datos/descargas/establecimientos_salud.csv">Establecimientos de salud activos (CSV)</a></li>
+<li><a href="datos/descargas/2000_centros_poblados_mas_lejos_de_posta.kml">2,000 centros poblados habitados más lejos de una posta (KML)</a>, para Google My Maps</li>
 </ul>
-<details>
-<summary>Cómo se hizo este mapa (y sus límites)</summary>
-<p><b>Tiempo de viaje estimado</b> por la red de caminos de OpenStreetMap (vía Overture Maps, noviembre 2026): primero a pie desde el centro poblado hasta el camino más cercano (4 km/h, con 30% extra por desvíos), luego por el camino hasta el establecimiento más cercano en tiempo.</p>
-<p><b>Velocidades en vehículo</b> (km/h, asfaltado / sin asfaltar): autopista 90/50, troncal 70/40, primaria 60/35, secundaria 50/30, terciaria 40/25, vecinal 30/20, trocha 20/15, senderos 3.5 a pie. <b>A pie</b>: 4 km/h por cualquier camino.</p>
-<p><b>Ríos</b>: en vehículo o bote se pueden usar los ríos de la selva baja (menos de 400 m de altura, al este de los Andes) a 12 km/h si tienen nombre y 6 km/h si no, más 10 minutos para embarcar. Es una estimación: no considera la dirección de la corriente, ni horarios o costo de los botes.</p>
-<p><b>Límites</b>: no considera pendientes, clima, tráfico ni si hay transporte disponible. Los caminos que faltan en OpenStreetMap hacen que algunos tiempos salgan más altos.</p>
-<p><b>Postas y centros de salud públicos</b>: establecimientos activos de categoría I-1 a I-4 o superior de MINSA, gobiernos regionales, EsSalud, sanidades y municipalidades. <b>Hospitales</b>: categoría II o III, o con internamiento, de cualquier institución.</p>
-<p>Solo cuentan los establecimientos con estado ACTIVO y con coordenadas. Unos 7,000 activos no tienen coordenadas en el registro y no aparecen, así que algunas distancias reales pueden ser menores.</p>
-<p><b>Población estimada</b>: del mapa de población de alta resolución de Meta y CIESIN (HRSL, calibrado con el censo), sumado en celdas de ~1 km y asignado al centro poblado más cercano. Es una aproximación: en ciudades la gente se reparte entre puntos cercanos, y muchos caseríos pequeños quedan con 0 porque sus vecinos absorben la celda.</p>
-<p class="mute">Fuentes: <a href="https://www.datosabiertos.gob.pe/dataset/registro-nacional-de-entidades-prestadoras-de-servicios-de-salud-renipress">RENIPRESS, SUSALUD (corte 30-11-2026)</a> · <a href="https://www.datosabiertos.gob.pe/dataset/dataset-centros-poblados">Centros Poblados, IGN (modificado 01-04-2025)</a> · Población: <a href="https://dataforgood.facebook.com/dfg/tools/high-resolution-population-density-maps">Meta / CIESIN HRSL</a> (CC BY 4.0) · Elevación: Mapzen Terrain Tiles · Caminos y ríos: <a href="https://overturemaps.org">Overture Maps</a> / © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL) · Límites departamentales: <a href="https://github.com/juaneladio/peru-geojson">juaneladio/peru-geojson</a>.</p>
-</details>
+<p class="mute" style="margin-top:8px">Diccionario de datos y metodología completa: <a href="https://github.com/open-good-works/acceso-salud-peru#readme">repositorio en GitHub</a>.</p>
+<h2>Cómo se calcula</h2>
+<p>Desde cada centro poblado se camina hasta el camino o río más cercano y luego se sigue la ruta más rápida hasta el establecimiento. Las velocidades dependen del tipo de camino y de si está asfaltado, y bajan en terreno empinado (calibradas con 12 viajes entre ciudades, error medio de ~10%). A pie se usa la fórmula de Tobler según la pendiente. En la selva baja se puede viajar en bote (12 km/h por ríos con nombre, 6 km/h por los demás, más 10 min para embarcar).</p>
+<p><b>Postas</b>: establecimientos públicos (MINSA, gobiernos regionales, municipalidades) de categoría I-1 en adelante. <b>Hospitales</b>: públicos de categoría II-1, II-2, III-1 y III-2. EsSalud, FF.AA., policía y privados se muestran, pero no cuentan porque no atienden a toda la población.</p>
+<p><b>Población</b>: estimación de alta resolución de Meta y CIESIN (HRSL), sumada en celdas de ~1 km y asignada al centro poblado más cercano.</p>
+<h3>Límites</h3>
+<ul style="padding-left:18px;margin:0">
+<li>Son estimaciones: no consideran clima, estado real de las vías, horarios ni costo del transporte, ni la corriente de los ríos.</li>
+<li>Faltan caminos y senderos en OpenStreetMap, sobre todo en zonas rurales; donde faltan, los tiempos salen más altos.</li>
+<li>296 establecimientos públicos sin coordenadas, o con coordenadas en otro distrito, se ubicaron por nombre o en la capital del distrito (marcados como "ubicación aproximada").</li>
+<li>La población es una estimación; en ciudades se reparte entre puntos cercanos y muchos caseríos pequeños quedan en 0.</li>
+<li>Un estudio previo (Carrasco-Escobar y col., 2020) estimó una mediana de 39 minutos a atención primaria por centro poblado; este mapa da tiempos algo mayores porque incluye más caseríos pequeños de altura y caminata en pendiente.</li>
+</ul>
+<h3>Cómo citar</h3>
+<p class="mute" id="cite"></p>
+<h3>Fuentes y licencias</h3>
+<p class="mute">Establecimientos: <a href="https://www.datosabiertos.gob.pe/dataset/registro-nacional-de-entidades-prestadoras-de-servicios-de-salud-renipress">RENIPRESS, SUSALUD</a> · Centros poblados: <a href="https://www.datosabiertos.gob.pe/dataset/dataset-centros-poblados">IGN</a> · Caminos y ríos: <a href="https://overturemaps.org">Overture Maps</a> / © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL) · Población: <a href="https://dataforgood.facebook.com/dfg/tools/high-resolution-population-density-maps">Meta / CIESIN HRSL</a> (CC BY 4.0) · Elevación: Mapzen Terrain Tiles · Límites: <a href="https://github.com/juaneladio/peru-geojson">juaneladio/peru-geojson</a>. Los tiempos de viaje se publican bajo ODbL y el código bajo MIT.</p>
+<details><summary>In English</summary>
+<p>Estimated travel time from each of Peru's ~135,000 populated places to the nearest public primary-care facility and public hospital, by vehicle or boat and on foot, with estimated population. Built from SUSALUD's RENIPRESS registry, IGN populated places, OpenStreetMap roads and rivers (via Overture Maps), Meta/CIESIN HRSL population and Mapzen terrain. Road speeds depend on road class, surface and terrain, calibrated against 12 intercity trips. These are model estimates for comparing places, not for trip planning. The full methodology and data dictionary in English are in the GitHub repository.</p></details>
+</section>
 </aside>
 </div>
+<div id="toast" role="status"></div>
 <script src="leaflet.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=n=>n.toLocaleString('es-PE');
+const fmt=n=>Math.round(n).toLocaleString('es-PE');
 const strip=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase();
+const cap=s=>String(s).toLowerCase().replace(/(^|[\s(-])\S/g,m=>m.toUpperCase());
+const hm=m=>m<60?`${Math.round(m)} min`:(m>=600||m%60<1)?`${Math.round(m/60)} h`:`${Math.floor(m/60)} h ${Math.round(m%60)} min`;
+const dmy=s=>s?s.split('-').reverse().join('/'):'';
 const COLS=['#2a9d8f','#e9c46a','#f08a24','#c1121f'];
-const MODES={posta:{cuts:[5,10,20],key:'d1',ref:'c1',th:10,label:'posta o centro de salud público',al:'a la posta o centro de salud público',un:'una posta pública'},hosp:{cuts:[25,50,100],key:'d2',ref:'c2',th:50,label:'hospital',al:'al hospital',un:'un hospital'}};
 const TT={posta:{car:{key:'tpc',ref:'cpc',cuts:[30,60,120],th:60},walk:{key:'tpw',ref:'cpw',cuts:[60,120,240],th:120}},hosp:{car:{key:'thc',ref:'chc',cuts:[60,120,240],th:120},walk:{key:'thw',ref:'chw',cuts:[240,480,960],th:480}}};
-const hm=m=>m<60?`${Math.round(m)} min`:(m%60<1||m>=600)?`${Math.round(m/60)} h`:`${Math.floor(m/60)} h ${Math.round(m%60)} min`;
-let travel='car',RS;const cur=()=>TT[mode][travel];
-let mode='posta',minKm=0,V,C,tab,dep=null;
-
-const map=L.map('map',{zoomControl:true,zoomSnap:.25,preferCanvas:true,minZoom:4,maxZoom:16});
-const PERU=[[-18.4,-81.4],[-0.0,-68.6]];map.fitBounds(PERU);
-if(window.self===window.top)L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',opacity:.55}).addTo(map); // base tiles where the host allows them (blocked inside Claude artifacts)
+const MODES={posta:{al:'a la posta o centro de salud público',un:'una posta pública'},hosp:{al:'al hospital público',un:'un hospital público'}};
+const THS=[30,60,120,180,240,480,960];
+const SKIP=new Set(['','FRONTERA','ECUADOR','BRASIL']);
+let mode='posta',travel='car',th=60,onlyFar=false,area=null,group='area',V,C,tab,meta,RS,VX,VY,CX,CY,order,rankRows=[];
+const cur=()=>TT[mode][travel],how=()=>travel==='car'?'en vehículo o bote':'a pie';
+const map=L.map('map',{zoomSnap:.25,minZoom:4,maxZoom:16});const PERU=[[-18.4,-81.4],[0,-68.6]];map.fitBounds(PERU);
+if(window.self===window.top)L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',opacity:.55}).addTo(map);
 const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
 const css=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
+const toast=t=>{const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.opacity=0,2400)};
 
-// fast canvas point layer
-const Pts=L.Layer.extend({
- initialize(draw){this.drawFn=draw},
+const Pts=L.Layer.extend({initialize(d){this.d=d},
  onAdd(m){this.c=L.DomUtil.create('canvas','leaflet-zoom-hide');this.c.style.pointerEvents='none';m.getPane('overlayPane').appendChild(this.c);m.on('moveend zoomend resize',this.redraw,this);this.redraw()},
  onRemove(m){this.c.remove();m.off('moveend zoomend resize',this.redraw,this)},
- redraw(){const m=this._map;if(!m)return;const sz=m.getSize(),r=devicePixelRatio||1,c=this.c;
-  c.width=sz.x*r;c.height=sz.y*r;c.style.width=sz.x+'px';c.style.height=sz.y+'px';
-  L.DomUtil.setPosition(c,m.containerPointToLayerPoint([0,0]));const g=c.getContext('2d');g.scale(r,r);
-  const pb=m.getPixelBounds().min,s=2**m.getZoom();this.drawFn(g,(x,y)=>[x*s-pb.x,y*s-pb.y],sz,m.getZoom())}
-});
-function proj(lat,lon,n){const X=new Float64Array(n),Y=new Float64Array(n);for(let i=0;i<n;i++){const p=map.project([lat[i]/1e4,lon[i]/1e4],0);X[i]=p.x;Y[i]=p.y}return[X,Y]}
-let VX,VY,CX,CY,order;
+ redraw(){const m=this._map;if(!m)return;const sz=m.getSize(),r=devicePixelRatio||1,c=this.c;c.width=sz.x*r;c.height=sz.y*r;c.style.width=sz.x+'px';c.style.height=sz.y+'px';
+  L.DomUtil.setPosition(c,m.containerPointToLayerPoint([0,0]));const g=c.getContext('2d');g.scale(r,r);const pb=m.getPixelBounds().min,s=2**m.getZoom();this.d(g,(x,y)=>[x*s-pb.x,y*s-pb.y],sz,m.getZoom())}});
+const proj=(lat,lon)=>{const n=lat.length,X=new Float64Array(n),Y=new Float64Array(n);for(let i=0;i<n;i++){const p=map.project([lat[i]/1e4,lon[i]/1e4],0);X[i]=p.x;Y[i]=p.y}return[X,Y]};
+const inArea=i=>{if(!area)return true;const p=tab.place[V.u[i]];return p[2]===area[0]&&(!area[1]||p[1]===area[1])&&(!area[2]||p[0]===area[2])};
 const band=d=>{const c=cur().cuts;return d<c[0]?0:d<c[1]?1:d<c[2]?2:3};
-const vis=i=>V[cur().key][i]>=minKm && (!dep||tab.place[V.u[i]][2]===dep);
-const villL=new Pts((g,P,sz,z)=>{const r0=z<6?1.3:z<8?1.8:z<10?2.6:3.6,k=V[cur().key];
- for(let b=0;b<4;b++){g.fillStyle=COLS[b];g.beginPath();
-  for(const i of order){const d=k[i];if(band(d)!==b||!vis(i))continue;const[x,y]=P(VX[i],VY[i]);if(x<-5||y<-5||x>sz.x+5||y>sz.y+5)continue;const r=r0*RS[i];g.moveTo(x+r,y);g.arc(x,y,r,0,7)}
-  g.fill()}});
-const grp=f=>{const lvl=f>>2,pub=f&2,gen=f&1;return lvl===2&&gen?'h':(pub&&gen&&lvl>=1?'p':'o')};
+const vis=i=>(!onlyFar||V[cur().key][i]>th)&&inArea(i);
+const villL=new Pts((g,P,sz,z)=>{const r0=z<5.5?0.85:z<6?1.1:z<8?1.8:z<10?2.6:3.6,k=V[cur().key];
+ for(let b=0;b<4;b++){g.fillStyle=COLS[b];g.beginPath();for(const i of order){if(band(k[i])!==b||!vis(i))continue;const[x,y]=P(VX[i],VY[i]);if(x<-9||y<-9||x>sz.x+9||y>sz.y+9)continue;const r=r0*RS[i];g.moveTo(x+r,y);g.arc(x,y,r,0,7)}g.fill()}});
+const grp=f=>{const lvl=f>>2,pub=f&2,gen=f&1;return lvl===2&&pub&&gen?'h':(pub&&gen&&lvl>=1?'p':'o')};
 const show={p:true,h:true,o:false};
-const clinL=new Pts((g,P,sz,z)=>{const care=css('--care')||'#1d3a6e',n=C.f.length;
- const r=z<6?1:z<8?2.4:z<11?3.8:5,hs=z<6?2.5:z<8?4:z<11?6:8,lo=z<7;
- if(show.o){g.fillStyle='#8a96a0';g.beginPath();for(let i=0;i<n;i++){if(grp(C.f[i])!=='o')continue;const[x,y]=P(CX[i],CY[i]);if(x<-5||y<-5||x>sz.x+5||y>sz.y+5)continue;g.moveTo(x+r*.8,y);g.arc(x,y,r*.8,0,7)}g.fill()}
- if(show.p){g.globalAlpha=lo?.55:1;g.fillStyle=care;g.strokeStyle='#fff';g.lineWidth=1.4;g.beginPath();for(let i=0;i<n;i++){if(grp(C.f[i])!=='p')continue;const[x,y]=P(CX[i],CY[i]);if(x<-5||y<-5||x>sz.x+5||y>sz.y+5)continue;g.moveTo(x+r,y);g.arc(x,y,r,0,7)}if(!lo)g.stroke();g.fill();g.globalAlpha=1}
- if(show.h){for(let i=0;i<n;i++){if(grp(C.f[i])!=='h')continue;const[x,y]=P(CX[i],CY[i]);if(x<-9||y<-9||x>sz.x+9||y>sz.y+9)continue;
-  g.fillStyle=care;g.fillRect(x-hs,y-hs,hs*2,hs*2);if(lo)continue;g.strokeStyle='#fff';g.lineWidth=Math.max(1.2,hs/3);g.beginPath();g.moveTo(x,y-hs*.6);g.lineTo(x,y+hs*.6);g.moveTo(x-hs*.6,y);g.lineTo(x+hs*.6,y);g.stroke()}}});
+const clinL=new Pts((g,P,sz,z)=>{const care=css('--care'),n=C.f.length,r=z<6?1:z<8?2.4:z<11?3.8:5,hs=z<6?2.5:z<8?4:z<11?6:8,lo=z<7,off=(x,y,m)=>x<-m||y<-m||x>sz.x+m||y>sz.y+m;
+ if(show.o){g.fillStyle='#8a96a0';g.beginPath();for(let i=0;i<n;i++){if(grp(C.f[i])!=='o')continue;const[x,y]=P(CX[i],CY[i]);if(off(x,y,5))continue;g.moveTo(x+r*.8,y);g.arc(x,y,r*.8,0,7)}g.fill()}
+ if(show.p){g.globalAlpha=lo?.55:1;g.fillStyle=care;g.strokeStyle='#fff';g.lineWidth=1.4;g.beginPath();for(let i=0;i<n;i++){if(grp(C.f[i])!=='p')continue;const[x,y]=P(CX[i],CY[i]);if(off(x,y,5))continue;g.moveTo(x+r,y);g.arc(x,y,r,0,7)}if(!lo)g.stroke();g.fill();g.globalAlpha=1}
+ if(show.h){for(let i=0;i<n;i++){if(grp(C.f[i])!=='h')continue;const[x,y]=P(CX[i],CY[i]);if(off(x,y,9))continue;g.fillStyle=care;g.fillRect(x-hs,y-hs,hs*2,hs*2);if(lo)continue;g.strokeStyle='#fff';g.lineWidth=Math.max(1.2,hs/3);g.beginPath();g.moveTo(x,y-hs*.6);g.lineTo(x,y+hs*.6);g.moveTo(x-hs*.6,y);g.lineTo(x+hs*.6,y);g.stroke()}}});
 
-// popups
 const links=L.layerGroup().addTo(map);
-function clinicHTML(j){const [di,pr,de]=tab.place[C.u[j]];return `<div class="pop"><h3>${esc(C.n[j])}</h3><div class="mute">${esc(tab.clas[C.k[j]]||'Establecimiento de salud')}</div>
+const FX=['','Ubicación aproximada (por nombre del centro poblado).','Ubicación aproximada (capital del distrito).'];
+function clinicHTML(j){const[di,pr,de]=tab.place[C.u[j]];return`<div class="pop"><h3>${esc(C.n[j])}</h3><div class="mute">${esc(tab.clas[C.k[j]]||'Establecimiento de salud')}</div>
 <div class="row"><span>Categoría</span><b>${esc(tab.cat[C.c[j]])}</b></div><div class="row"><span>Institución</span><b>${esc(tab.inst[C.i[j]])}</b></div>
 ${C.t[j]?`<div class="row"><span>Teléfono</span><b>${esc(C.t[j])}</b></div>`:''}${C.h[j]?`<div class="row"><span>Horario</span><b>${esc(C.h[j])}</b></div>`:''}
-<div class="row"><span>${esc(di)}, ${esc(pr)}, ${esc(de)}</span></div><div class="mute" style="margin-top:6px">Código RENIPRESS ${esc(C.cod[j])}</div></div>`}
-function villHTML(i){const [di,pr,de]=tab.place[V.u[i]];const a=V[TT.posta[travel].ref][i],b=V[TT.hosp[travel].ref][i],off=V.off[i]/10;
- return `<div class="pop"><h3>${esc(V.n[i]||'Centro poblado sin nombre')}</h3><div class="mute">${esc(di)}, ${esc(pr)}, ${esc(de)}</div>
-<div class="row"><span>Posta / centro de salud más cercano:<br><b>${esc(C.n[a])}</b> (${esc(tab.cat[C.c[a]])})<br><small class="mute">${(V.d1[i]/10).toFixed(1)} km en línea recta a la más cercana</small></span><b>${hm(V[TT.posta[travel].key][i])}</b></div>
-<div class="row"><span>Hospital más cercano:<br><b>${esc(C.n[b])}</b> (${esc(tab.cat[C.c[b]])})<br><small class="mute">${(V.d2[i]/10).toFixed(1)} km en línea recta al más cercano</small></span><b>${hm(V[TT.hosp[travel].key][i])}</b></div>
-<div class="row"><span>Población estimada</span><b>${V.pop[i]?'~'+fmt(V.pop[i])+' personas':'sin dato'}</b></div>
-<div class="mute" style="margin-top:6px">Tiempo ${travel==='car'?'en vehículo o bote':'a pie'}. A ${off<1?Math.round(off*1000)+' m':off.toFixed(1)+' km'} del camino más cercano.${travel==='car'&&V.boat[i]?' <b>La ruta más rápida incluye viaje en bote por río'+(V.boat[i]===2?' (al hospital)':V.boat[i]===1?' (a la posta)':'')+'.</b>':''}</div></div>`}
-function openVillage(i,zoom){links.clearLayers();const ll=[V.lat[i]/1e4,V.lon[i]/1e4];const care=css('--care')||'#1d3a6e';
- for(const j of [V[TT.posta[travel].ref][i],V[TT.hosp[travel].ref][i]])L.polyline([ll,[C.lat[j]/1e4,C.lon[j]/1e4]],{color:care,weight:2,dashArray:'5 5',interactive:false}).addTo(links);
- if(zoom)map.fitBounds(L.latLngBounds([ll,[C.lat[V[TT.posta[travel].ref][i]]/1e4,C.lon[V[TT.posta[travel].ref][i]]/1e4]]).pad(.6),{maxZoom:12});
+<div class="row"><span>${esc(cap(di))}, ${esc(cap(pr))}, ${esc(cap(de))}</span></div><div class="mute" style="margin-top:6px">Código RENIPRESS ${esc(C.cod[j])}. ${FX[C.fx[j]]||''}</div></div>`}
+function villHTML(i){const[di,pr,de]=tab.place[V.u[i]],a=V[TT.posta[travel].ref][i],b=V[TT.hosp[travel].ref][i],off=V.off[i]/10,bt=V.boat[i];
+ return`<div class="pop"><h3>${esc(V.n[i]||'Centro poblado sin nombre')}</h3><div class="mute">${esc(cap(di))}, ${esc(cap(pr))}, ${esc(cap(de))} · ${fmt(V.elev[i])} m s. n. m.</div>
+<div class="row"><span>Posta más cercana en tiempo:<br><b>${esc(C.n[a])}</b> (${esc(tab.cat[C.c[a]])})</span><b>${hm(V[TT.posta[travel].key][i])}</b></div>
+<div class="row"><span>Hospital público más cercano en tiempo:<br><b>${esc(C.n[b])}</b> (${esc(tab.cat[C.c[b]])})</span><b>${hm(V[TT.hosp[travel].key][i])}</b></div>
+<div class="row"><span>Población estimada</span><b>${V.pop[i]?'~'+fmt(V.pop[i]):'sin dato'}</b></div>
+<div class="mute" style="margin-top:6px">Tiempos ${how()}. A ${off<1?Math.round(off*1000)+' m':off.toFixed(1)+' km'} del camino más cercano.${travel==='car'&&bt?' La ruta más rápida incluye bote por río'+(bt===2?' (al hospital)':bt===1?' (a la posta)':'')+'.':''}</div></div>`}
+function openVillage(i,zoom){links.clearLayers();const ll=[V.lat[i]/1e4,V.lon[i]/1e4],care=css('--care'),ends=[V[TT.posta[travel].ref][i],V[TT.hosp[travel].ref][i]];
+ for(const j of ends)L.polyline([ll,[C.lat[j]/1e4,C.lon[j]/1e4]],{color:care,weight:2,dashArray:'5 5',interactive:false}).addTo(links);
+ if(zoom)map.fitBounds(L.latLngBounds([ll,[C.lat[ends[0]]/1e4,C.lon[ends[0]]/1e4]]).pad(.6),{maxZoom:12});
  L.popup().setLatLng(ll).setContent(villHTML(i)).openOn(map)}
 map.on('click',e=>{if(!V)return;const s=2**map.getZoom(),p=map.project(e.latlng,0);let best=-1,bd=81,isC=false;
  if(map.hasLayer(clinL))for(let j=0;j<C.f.length;j++){if(!show[grp(C.f[j])])continue;const dx=(CX[j]-p.x)*s,dy=(CY[j]-p.y)*s,d=dx*dx+dy*dy;if(d<bd){bd=d;best=j;isC=true}}
@@ -185,58 +215,90 @@ map.on('click',e=>{if(!V)return;const s=2**map.getZoom(),p=map.project(e.latlng,
  if(best<0){links.clearLayers();return}
  if(isC){links.clearLayers();L.popup().setLatLng([C.lat[best]/1e4,C.lon[best]/1e4]).setContent(clinicHTML(best)).openOn(map)}else openVillage(best,false)});
 map.on('popupclose',()=>links.clearLayers());
+let depLayer;
+fetch('datos/departamentos.json').then(r=>r.json()).then(gj=>{map.createPane('base').style.zIndex=350;depLayer=L.geoJSON(gj,{pane:'base',interactive:false,style:()=>({color:css('--mute'),weight:1,fillColor:css('--land'),fillOpacity:.85})}).addTo(map)});
 
-// departments
-let depLayer;const depBounds={};
-fetch('datos/departamentos.json').then(r=>r.json()).then(gj=>{
- depLayer=L.geoJSON(gj,{interactive:false,style:()=>({color:css('--mute')||'#5b6872',weight:1,fillColor:css('--land')||'#fbfaf7',fillOpacity:.85})}).addTo(map);depLayer.bringToBack();
- depLayer.eachLayer(l=>depBounds[strip(l.feature.properties.NOMBDEP)]=l.getBounds())});
+function fillSel(sel,items,all){sel.innerHTML=`<option value="">${all}</option>`+items.map(x=>`<option value="${esc(x)}">${esc(cap(x))}</option>`).join('');sel.disabled=!items.length}
+function areaOpts(){const deps=new Set,provs=new Set,dists=new Set,d=$('fDep').value,p=$('fProv').value;
+ for(const[di,pr,de]of tab.place){if(SKIP.has(de))continue;deps.add(de);if(de===d&&pr){provs.add(pr);if(pr===p&&di)dists.add(di)}}
+ return[[...deps].sort(),[...provs].sort(),[...dists].sort()]}
+function setArea(d,p,di){$('fDep').value=d||'';fillSel($('fProv'),d?areaOpts()[1]:[],'Todas');$('fProv').value=p||'';fillSel($('fDist'),p?areaOpts()[2]:[],'Todos');$('fDist').value=di||'';
+ area=d?[d,p||'',di||'']:null;fitArea();render()}
+function fitArea(){if(!area){map.fitBounds(PERU);return}let a=90,b=-90,c=180,e=-180;for(let i=0;i<V.lat.length;i++){if(!inArea(i))continue;const la=V.lat[i]/1e4,lo=V.lon[i]/1e4;if(la<a)a=la;if(la>b)b=la;if(lo<c)c=lo;if(lo>e)e=lo}if(a<=b)map.fitBounds([[a,c],[b,e]],{padding:[20,20],maxZoom:12})}
+$('fDep').onchange=e=>setArea(e.target.value);$('fProv').onchange=e=>setArea($('fDep').value,e.target.value);$('fDist').onchange=e=>setArea($('fDep').value,$('fProv').value,e.target.value);
 
-// panel
+function compute(){const k=V[cur().key],n=k.length;let pAll=0,pOver=0,cAll=0,cOver=0;const times=[],G=new Map;
+ const lvl=!area?2:area[2]?null:area[1]?0:1; // 2 dep, 1 prov, 0 dist
+ for(let i=0;i<n;i++){if(!inArea(i))continue;const pl=tab.place[V.u[i]];if(SKIP.has(pl[2]))continue;const far=k[i]>th,pp=V.pop[i];
+  cAll++;pAll+=pp;times.push(k[i]);if(far){cOver++;pOver+=pp}
+  if(lvl!==null){const key=lvl===2?pl[2]:lvl===1?pl[1]+'|'+pl[2]:pl.join('|');let g=G.get(key);if(!g){g={pl,lvl,p:0,po:0,c:0,co:0,ws:0};G.set(key,g)}g.p+=pp;g.c++;g.ws+=pp*k[i];if(far){g.po+=pp;g.co++}}}
+ times.sort((a,b)=>a-b);return{pAll,pOver,cAll,cOver,med:times[times.length>>1]||0,groups:[...G.values()].sort((a,b)=>b.po-a.po||b.co-a.co),lvl}}
 function render(){
- const M=MODES[mode],Q=cur(),k=V[Q.key],n=k.length;
- $('mPosta').setAttribute('aria-pressed',mode==='posta');$('tCar').setAttribute('aria-pressed',travel==='car');$('tWalk').setAttribute('aria-pressed',travel==='walk');$('mHosp').setAttribute('aria-pressed',mode==='hosp');
- const c=Q.cuts;$('legend').innerHTML=[`< ${hm(c[0])}`,`${hm(c[0])} a ${hm(c[1])}`,`${hm(c[1])} a ${hm(c[2])}`,`> ${hm(c[2])}`].map((t,b)=>`<span><i style="background:${COLS[b]}"></i>${t}</span>`).join('');
- let over=0;const s=[...k].sort((a,b)=>a-b);for(const d of k)if(d>Q.th)over++;
- const med=s[n>>1],how=travel==='car'?'en vehículo o bote':'a pie';let pAll=0,pOver=0;for(let i=0;i<n;i++){pAll+=V.pop[i];if(k[i]>Q.th)pOver+=V.pop[i]}const pShare=pOver/pAll;
- const big=x=>x>=1e6?`${(x/1e6).toLocaleString('es-PE',{maximumFractionDigits:1})} millones de`:x>=1e3?`${fmt(Math.round(x/1e3)*1e3)}`:fmt(Math.round(x));
- $('title').textContent=`${big(pOver)} personas viven a más de ${hm(Q.th)} de ${M.un}, ${how}`;
- $('lead').textContent=`Cada punto es uno de los ${fmt(n)} centros poblados del Perú, coloreado según el tiempo de viaje estimado ${how} ${M.al} más cercano. Los puntos más grandes tienen más población.`;
- const nP=C.f.filter(f=>grp(f)==='p').length,nH=C.f.filter(f=>grp(f)==='h').length;
- $('kpis').innerHTML=`<div class="kpi"><b>${(pShare*100).toLocaleString('es-PE',{maximumFractionDigits:1})}%</b><span>de la población a más de ${hm(Q.th)}</span></div><div class="kpi"><b>${fmt(over)}</b><span>centros poblados a más de ${hm(Q.th)}</span></div><div class="kpi"><b>${hm(med)}</b><span>tiempo típico por centro poblado</span></div>`;
- const D={};for(let i=0;i<n;i++){const d=tab.place[V.u[i]][2];if(!depBounds[strip(d)])continue;(D[d]??=[0,0])[0]+=V.pop[i];if(k[i]>Q.th)D[d][1]+=V.pop[i]}
- const rows=Object.entries(D).map(([d,[t,o]])=>[d,t?o/t:0,o]).sort((a,b)=>b[2]-a[2]);
- $('depTitle').textContent='Por departamento';$('depNote').textContent=`Personas (estimadas) y porcentaje de la población del departamento a más de ${hm(Q.th)} de ${M.un}, ${how}. Toca una fila para acercar el mapa.`;
- $('deps').innerHTML=rows.map(([d,p,o])=>`<tr class="dep${dep===d?' sel':''}" data-d="${esc(d)}" tabindex="0"><td>${dep===d?'<b>':''}${esc(d.charAt(0)+d.slice(1).toLowerCase())}${dep===d?'</b>':''}</td><td><div class="bar"><div style="width:${(p*100).toFixed(1)}%"></div></div></td><td class="n">${fmt(Math.round(o/100)*100)}</td><td class="n">${(p*100).toFixed(0)}%</td></tr>`).join('')
-  +(dep?`<tr><td colspan="4"><button id="allDeps" style="margin-top:8px;font:600 15px 'Source Sans 3';border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 12px;min-height:40px;cursor:pointer">Ver todo el Perú</button></td></tr>`:'');
+ const M=MODES[mode],Q=cur(),R=compute();
+ for(const[id,on]of[['mPosta',mode==='posta'],['mHosp',mode==='hosp'],['tCar',travel==='car'],['tWalk',travel==='walk'],['gArea',group==='area'],['gVill',group==='vill']])$(id).setAttribute('aria-pressed',on);
+ const c=Q.cuts;$('legend').innerHTML=[`< ${hm(c[0])}`,`${hm(c[0])} a ${hm(c[1])}`,`${hm(c[1])} a ${hm(c[2])}`,`> ${hm(c[2])}`].map((t,b)=>`<span><i style="background:${COLS[b]}"></i>${t}</span>`).join('')+'<span class="mute">Tamaño = población</span>';
+ const where=area?(area[2]?`en el distrito de ${cap(area[2])}`:area[1]?`en la provincia de ${cap(area[1])}`:`en ${cap(area[0])}`):'en el Perú';
+ const big=x=>x>=1e6?`${(x/1e6).toLocaleString('es-PE',{maximumFractionDigits:1})} millones de personas`:`${fmt(x>=1e4?Math.round(x/1e3)*1e3:x>=1e3?Math.round(x/100)*100:x)} personas`;
+ $('title').textContent=`${big(R.pOver)} ${where} viven a más de ${hm(th)} de ${M.un}, ${how()}`;
+ $('lead').textContent=`Tiempo de viaje estimado ${how()} ${M.al} más cercano, para ${fmt(R.cAll)} centros poblados. Establecimientos al ${dmy(meta.renipress)}.`;
+ const sh=R.pAll?R.pOver/R.pAll:0;
+ $('kpis').innerHTML=`<div class="kpi"><b>${(sh*100).toLocaleString('es-PE',{maximumFractionDigits:1})}%</b><span>de la población a más de ${hm(th)}</span></div><div class="kpi"><b>${fmt(R.cOver)}</b><span>centros poblados a más de ${hm(th)}</span></div><div class="kpi"><b>${hm(R.med)}</b><span>tiempo típico (mediana por centro poblado)</span></div>`;
+ const thead=$('rank').tHead,tb=$('rank').tBodies[0],LV=['distrito','provincia','departamento'];
+ if(group==='area'&&R.lvl!==null){
+  rankRows=R.groups;const mx=Math.max(1,...rankRows.map(g=>g.po));
+  $('rankNote').textContent=`${cap(LV[R.lvl])}s ordenados por cuántas personas viven a más de ${hm(th)} de ${M.un}, ${how()}. Toca una fila para ver esa zona.`;
+  thead.innerHTML=`<tr><th>${cap(LV[R.lvl])}</th><th class="n">Personas lejos</th><th class="n">%</th></tr>`;
+  tb.innerHTML=rankRows.slice(0,60).map((g,r)=>{const nm=g.pl[g.lvl===2?2:g.lvl===1?1:0],sub=g.lvl===1?g.pl[2]:g.lvl===0?g.pl[1]+', '+g.pl[2]:'';
+   return`<tr tabindex="0" data-r="${r}"><td>${esc(cap(nm))}${sub?`<br><small class="mute">${esc(cap(sub))}</small>`:''}<div class="bar"><div style="width:${(g.po/mx*100).toFixed(1)}%"></div></div></td><td class="n">${fmt(g.po)}</td><td class="n">${g.p?Math.round(g.po/g.p*100):0}%</td></tr>`}).join('');
+  $('rankMore').textContent=rankRows.length>60?`Se muestran 60 de ${rankRows.length}. El CSV incluye todos.`:'';
+ }else{
+  const k=V[Q.key],ids=[];for(let i=0;i<k.length;i++)if(inArea(i)&&k[i]>th&&V.pop[i]>0)ids.push(i);
+  ids.sort((a,b)=>V.pop[b]*(k[b]-th)-V.pop[a]*(k[a]-th));rankRows=ids;
+  $('rankNote').textContent=`Centros poblados habitados a más de ${hm(th)}, ordenados por prioridad (personas × tiempo de más). Útil para ubicar brigadas o campañas móviles.`;
+  thead.innerHTML=`<tr><th>Centro poblado</th><th class="n">Personas</th><th class="n">Tiempo</th></tr>`;
+  tb.innerHTML=ids.slice(0,60).map(i=>{const pl=tab.place[V.u[i]];return`<tr tabindex="0" data-v="${i}"><td>${esc(V.n[i]||'Sin nombre')}<br><small class="mute">${esc(cap(pl[0]))}, ${esc(cap(pl[2]))}</small></td><td class="n">~${fmt(V.pop[i])}</td><td class="n">${hm(k[i])}</td></tr>`}).join('')||'<tr><td colspan="3" class="mute">Ningún centro poblado habitado supera ese tiempo en esta zona.</td></tr>';
+  $('rankMore').textContent=ids.length>60?`Se muestran 60 de ${fmt(ids.length)}. El CSV incluye todos.`:'';
+ }
  villL.redraw();clinL.redraw()}
-$('deps').addEventListener('click',e=>{if(e.target.id==='allDeps'){dep=null;map;
-const PERU=[[-18.4,-81.4],[-0.0,-68.6]];map.fitBounds(PERU);render();return}const tr=e.target.closest('tr.dep');if(!tr)return;dep=tr.dataset.d;const b=depBounds[strip(dep)];if(b)map.fitBounds(b);render()});
-$('deps').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr.dep'))e.target.click()});
-$('tCar').onclick=()=>{travel='car';syncRange();render()};$('tWalk').onclick=()=>{travel='walk';syncRange();render()};
-$('mPosta').onclick=()=>{mode='posta';syncRange();render()};$('mHosp').onclick=()=>{mode='hosp';syncRange();render()};
-function syncRange(){const r=$('minKm'),mx=cur().cuts[2]*2;r.max=mx;r.step=mx>500?30:15;if(+r.value>mx)r.value=mx;minKm=+r.value;$('minOut').textContent=hm(minKm)}
-$('minKm').oninput=()=>{minKm=+$('minKm').value;$('minOut').textContent=hm(minKm);villL.redraw()};
+$('rank').addEventListener('click',e=>{const tr=e.target.closest('tr[tabindex]');if(!tr)return;
+ if(tr.dataset.v)openVillage(+tr.dataset.v,true);else{const g=rankRows[+tr.dataset.r];if(g.lvl===2)setArea(g.pl[2]);else if(g.lvl===1)setArea(g.pl[2],g.pl[1]);else setArea(g.pl[2],g.pl[1],g.pl[0])}});
+$('rank').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[tabindex]'))e.target.click()});
+const q=v=>{const s=String(v??'');return/[",\n;]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+function csv(){const Q=cur(),k=V[Q.key],L=[];
+ if(rankRows.length&&rankRows[0].pl){L.push('departamento,provincia,distrito,personas_estimadas,personas_lejos,porcentaje_lejos,centros_poblados,centros_poblados_lejos,minutos_promedio_ponderado,umbral_minutos,destino,modo');
+  for(const g of rankRows)L.push([g.pl[2],g.lvl<2?g.pl[1]:'',g.lvl<1?g.pl[0]:'',Math.round(g.p),Math.round(g.po),g.p?(g.po/g.p*100).toFixed(1):0,g.c,g.co,g.p?Math.round(g.ws/g.p):'',th,mode,travel].map(q).join(','))}
+ else{L.push('centro_poblado,distrito,provincia,departamento,lat,lon,personas_estimadas,minutos,establecimiento_mas_cercano,codigo_renipress,km_a_camino,ruta_con_bote,umbral_minutos,destino,modo');
+  for(const i of rankRows){const pl=tab.place[V.u[i]],j=V[Q.ref][i];L.push([V.n[i],pl[0],pl[1],pl[2],V.lat[i]/1e4,V.lon[i]/1e4,V.pop[i],k[i],C.n[j],C.cod[j],V.off[i]/10,V.boat[i]?'si':'no',th,mode,travel].map(q).join(','))}}
+ return L.join('\n')}
+const fname=()=>`acceso_salud_${mode}_${travel}_${th}min_${area?strip(area.filter(Boolean).join('_')).replace(/[^A-Z0-9]+/g,'-'):'PERU'}_${group==='area'?'zonas':'centros-poblados'}.csv`;
+$('dlCsv').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv()],{type:'text/csv;charset=utf-8'}));a.download=fname();document.body.appendChild(a);a.click();a.remove();toast('Descargando '+fname())}catch(e){toast('No se pudo descargar aquí. Usa Copiar CSV.')}};
+$('cpCsv').onclick=async()=>{try{await navigator.clipboard.writeText(csv());toast('CSV copiado. Pégalo en Excel o Google Sheets.')}catch(e){toast('No se pudo copiar.')}};
+function fillTh(){$('fTh').innerHTML=THS.map(t=>`<option value="${t}"${t===th?' selected':''}>${hm(t)}</option>`).join('')}
+const setMode=(m,t)=>{if(m)mode=m;if(t)travel=t;th=cur().th;fillTh();render()};
+$('mPosta').onclick=()=>setMode('posta');$('mHosp').onclick=()=>setMode('hosp');$('tCar').onclick=()=>setMode(null,'car');$('tWalk').onclick=()=>setMode(null,'walk');
+$('fTh').onchange=e=>{th=+e.target.value;render()};$('onlyFar').onchange=e=>{onlyFar=e.target.checked;villL.redraw()};
+$('gArea').onclick=()=>{group='area';render()};$('gVill').onclick=()=>{group='vill';render()};
 $('lVill').onchange=e=>e.target.checked?villL.addTo(map):map.removeLayer(villL);
 for(const[id,key]of[['lPub','p'],['lHosp','h'],['lOther','o']])$(id).onchange=e=>{show[key]=e.target.checked;clinL.redraw()};
+const TABS=['rank','map','data'];
+for(const t of TABS)$('tab-'+t).onclick=()=>{for(const x of TABS){$('tab-'+x).setAttribute('aria-selected',x===t);$('p-'+x).hidden=x!==t}};
 let names;
-$('q').oninput=()=>{const q=strip($('q').value.trim());if(q.length<2){$('hits').innerHTML='';return}
- names??=V.n.map(strip);const out=[];for(let i=0;i<names.length&&out.length<8;i++)if(names[i].startsWith(q))out.push(i);
- for(let i=0;i<names.length&&out.length<8;i++)if(!names[i].startsWith(q)&&names[i].includes(q))out.push(i);
- $('hits').innerHTML=out.length?out.map(i=>{const[di,pr,de]=tab.place[V.u[i]];return`<li><button data-i="${i}">${esc(V.n[i])} <small>${esc(di)}, ${esc(de)}</small></button></li>`}).join(''):'<li class="mute">Sin resultados</li>'};
+$('q').oninput=()=>{const s=strip($('q').value.trim());if(s.length<2){$('hits').innerHTML='';return}names??=V.n.map(strip);const out=[];
+ for(let i=0;i<names.length&&out.length<8;i++)if(names[i].startsWith(s))out.push(i);for(let i=0;i<names.length&&out.length<8;i++)if(!names[i].startsWith(s)&&names[i].includes(s))out.push(i);
+ $('hits').innerHTML=out.length?out.map(i=>{const pl=tab.place[V.u[i]];return`<li><button data-i="${i}">${esc(V.n[i])} <small>${esc(cap(pl[0]))}, ${esc(cap(pl[2]))}</small></button></li>`}).join(''):'<li class="mute">Sin resultados</li>'};
 $('hits').addEventListener('click',e=>{const b=e.target.closest('button');if(b)openVillage(+b.dataset.i,true)});
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{clinL.redraw();depLayer&&depLayer.setStyle({color:css('--mute'),fillColor:css('--land')})});
-new MutationObserver(()=>{clinL.redraw();depLayer&&depLayer.setStyle({color:css('--mute'),fillColor:css('--land')})}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-
-// load with progress
+const restyle=()=>{if(C)clinL.redraw();depLayer&&depLayer.setStyle({color:css('--mute'),fillColor:css('--land')})};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',restyle);
+new MutationObserver(restyle).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 let got=0;
-async function load(url){const r=await fetch(url);const rd=r.body.getReader();const parts=[];
- for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('load').textContent=`Cargando datos… ${(got/1048576).toFixed(1)} MB`}
- return JSON.parse(await new Blob(parts).text())}
-Promise.all([load('datos/clinics.json'),load('datos/ccpp.json')]).then(([cj,vj])=>{
- C=cj.C;tab=cj.tab;V=vj;[CX,CY]=proj(C.lat,C.lon,C.lat.length);[VX,VY]=proj(V.lat,V.lon,V.lat.length);
+async function load(url){const r=await fetch(url);if(!r.ok)throw new Error(url);const rd=r.body.getReader(),parts=[];for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('load').textContent=`Cargando datos… ${(got/1048576).toFixed(1)} MB`}return JSON.parse(await new Blob(parts).text())}
+Promise.all([load('datos/clinics.json'),load('datos/ccpp.json'),load('datos/meta.json')]).then(([cj,vj,mj])=>{
+ C=cj.C;tab=cj.tab;V=vj;meta=mj;[CX,CY]=proj(C.lat,C.lon);[VX,VY]=proj(V.lat,V.lon);
  order=Array.from(V.lat.keys());RS=Float32Array.from(V.pop,p=>Math.min(2.6,Math.max(.7,.55+.32*Math.log10(p+1))));
- villL.addTo(map);clinL.addTo(map);syncRange();render();$('load').remove()})
+ $('asof').innerHTML=`<b>Datos al:</b> establecimientos RENIPRESS ${dmy(meta.renipress)} · centros poblados IGN ${dmy(meta.ccpp_ign)} · caminos y ríos Overture ${esc(meta.overture)} · población HRSL ${esc(meta.hrsl)}. Mapa generado el ${dmy(meta.generado)} (versión ${esc(meta.version)}).`;
+ $('cite').textContent=`open-good-works (${meta.generado.slice(0,4)}). Acceso a salud en Perú: tiempo de viaje a postas y hospitales públicos, versión ${meta.version}. https://open-good-works.github.io/acceso-salud-peru/`;
+ fillSel($('fDep'),areaOpts()[0],'Todo el Perú');fillTh();
+ villL.addTo(map);clinL.addTo(map);render();$('load').remove()})
  .catch(e=>{$('load').textContent='No se pudieron cargar los datos.';console.error(e)});
 }
 </script>

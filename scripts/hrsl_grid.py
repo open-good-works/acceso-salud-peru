@@ -1,7 +1,8 @@
 import rasterio, numpy as np, time, os, sys
 from rasterio.windows import from_bounds, Window
 from concurrent.futures import ThreadPoolExecutor
-os.environ['AWS_NO_SIGN_REQUEST']='YES'; os.environ['GDAL_DISABLE_READDIR_ON_OPEN']='EMPTY_DIR'; os.environ['CURL_CA_BUNDLE']=os.path.expanduser('~/.ccr/ca-bundle.crt')
+from common import *
+os.environ['AWS_NO_SIGN_REQUEST']='YES'; os.environ['GDAL_DISABLE_READDIR_ON_OPEN']='EMPTY_DIR'; os.environ.setdefault('CURL_CA_BUNDLE','/etc/ssl/certs/ca-certificates.crt')
 B='/vsicurl/https://dataforgood-fb-data.s3.amazonaws.com/hrsl-cogs/hrsl_general/v1.5/'
 tiles=['cog_globallat_-10_lon_-70_general-v1.5.5.tif','cog_globallat_-10_lon_-80_general-v1.5.5.tif','cog_globallat_0_lon_-80_general-v1.5.4.tif',
  'cog_globallat_-20_lon_-80_general-v1.5.4.tif','cog_globallat_0_lon_-70_general-v1.5.4.tif','cog_globallat_-10_lon_-90_general-v1.5.5.tif','cog_globallat_-20_lon_-70_general-v1.5.4.tif']
@@ -32,4 +33,4 @@ with ThreadPoolExecutor(8) as ex:
         ok=(iy>=0)&(iy<NY)&(ix>=0)&(ix<NX)
         np.add.at(grid,(iy[ok],ix[ok]),v[ok])
         if done%100==0: print(done,len(jobs),round(time.time()-t0),flush=True)
-np.save(os.path.expanduser('~/ov/hrsl_001.npy'),grid); print('total',grid.sum(),time.time()-t0)
+np.save(os.path.join(CACHE,'hrsl_001.npy'),grid); print('total',grid.sum(),time.time()-t0)

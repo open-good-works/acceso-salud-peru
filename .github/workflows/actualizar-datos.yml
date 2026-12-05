@@ -1,0 +1,33 @@
+name: Actualizar datos
+# Rebuilds the map data every month (and on demand) from the latest open data, then publishes it.
+on:
+  schedule:
+    - cron: '0 9 8 * *'   # day 8 of each month, 09:00 UTC
+  workflow_dispatch:
+  push:
+    paths: ['entradas/**']   # someone uploaded a new RENIPRESS file by hand
+permissions:
+  contents: write
+concurrency: actualizar-datos
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12', cache: pip}
+      - run: pip install -r requirements.txt
+      - name: Descargar RENIPRESS más reciente (si el portal responde)
+        if: github.event_name != 'push'
+        run: PYTHONPATH=scripts python scripts/fetch_renipress.py
+      - name: Recalcular tiempos y población
+        run: bash scripts/run_all.sh
+      - name: Guardar y publicar
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898268+github-actions[bot]@users.noreply.github.com"
+          git add datos entradas
+          if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
+          git commit -m "Actualización automática de datos ($(date -u +%Y-%m-%d))"
+          git push

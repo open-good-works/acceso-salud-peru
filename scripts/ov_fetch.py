@@ -1,8 +1,8 @@
 import pyarrow.fs as pf, pyarrow.parquet as pq, pyarrow as pa, pyarrow.compute as pc, os, json, time
 from concurrent.futures import ThreadPoolExecutor
-px=os.environ.get('HTTPS_PROXY') or os.environ.get('https_proxy')
-fs=pf.S3FileSystem(anonymous=True,region='us-west-2',proxy_options=px,tls_ca_file_path=os.path.expanduser('~/.ccr/ca-bundle.crt'))
-res=json.load(open(os.path.expanduser('~/ov/rg.json')))
+from common import *
+fs=s3()
+res=json.load(open(os.path.join(CACHE,'rg.json')))
 W,S,E,N=-81.5,-18.5,-68.5,0.2
 
 cols=['id','subtype','class','connectors','road_surface','geometry','bbox']
@@ -22,5 +22,5 @@ with ThreadPoolExecutor(12) as ex:
         out.append(t)
         if i%20==0: print(i,len(jobs),round(time.time()-t0),'s',flush=True)
 T=pa.concat_tables(out); print(T.num_rows)
-pq.write_table(T,os.path.expanduser('~/ov/peru_roads.parquet'))
+pq.write_table(T,os.path.join(CACHE,'peru_roads.parquet'))
 print('done',time.time()-t0)
