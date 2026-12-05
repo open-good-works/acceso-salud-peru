@@ -15,11 +15,11 @@ Tiempo de viaje estimado desde cada uno de los ~135,000 centros poblados del Per
 | Investigadores | Descargas completas (CSV, GeoJSON), diccionario de datos, código y método reproducible (`scripts/`). |
 | Estudiantes y público | "Cómo leer este mapa" en la página, en lenguaje simple. |
 
-## Resultados principales (versión 1.1, datos de establecimientos al 30/11/2026)
+## Resultados principales (versión 1.2, datos de establecimientos al 30/11/2026)
 
-- **7.4 %** de la población (~2.5 millones de personas) vive a más de **1 hora** de una posta pública, en vehículo o bote.
-- **15.7 %** (~5.2 millones) vive a más de **2 horas** de un hospital público (categoría II o III).
-- Por centro poblado, la mediana es 64 minutos a una posta y 3 h 9 min a un hospital público; como la mayoría de la población vive en ciudades, la mediana por persona es de 4 y 12 minutos.
+- **6.4 %** de la población (~2.1 millones de personas) vive a más de **1 hora** de una posta pública, en vehículo o bote.
+- **14.8 %** (~4.9 millones) vive a más de **2 horas** de un hospital público (categoría II o III).
+- Por centro poblado, la mediana es 57 minutos a una posta y 2 h 56 min a un hospital público; como la mayoría de la población vive en ciudades, la mediana por persona es de 4 y 12 minutos.
 
 ## Método
 
@@ -31,7 +31,7 @@ Tiempo de viaje estimado desde cada uno de los ~135,000 centros poblados del Per
 2. **Centros poblados** (IGN, 136,587 puntos): se quitan 1,733 duplicados (mismo nombre a menos de 500 m, o puntos sin nombre a menos de 50 m).
 3. **Red de transporte**: caminos y ríos de OpenStreetMap a través de Overture Maps.
    - Velocidad en vehículo (km/h, asfaltado / sin asfaltar / sin dato): autopista 90/50/90, troncal 70/40/65, primaria 60/35/55, secundaria 50/30/40, terciaria 40/25/30, vecinal 30/20/25, residencial 25/20/25, servicio 20/15/20, trocha 20/15/15.
-   - Terreno: la velocidad se divide entre (1 + 2 × pendiente del terreno), usando elevación Mapzen (~150 m). El factor 2 se calibró con 12 viajes entre ciudades (Lima–Huancayo, Cusco–Puno, Cusco–Puerto Maldonado, etc.): el modelo queda en promedio 6 % por encima de los tiempos típicos, con un error de ~10 %.
+   - Terreno: la velocidad se divide entre (1 + 2 × pendiente del terreno), usando elevación Mapzen (~150 m). El factor 2 se calibró con 12 viajes entre ciudades (Lima–Huancayo, Cusco–Puno, Cusco–Puerto Maldonado, etc.): el modelo queda en promedio 2 % por encima de los tiempos típicos, con un error de ~9 %. Desde la versión 1.2 la pendiente se calcula sobre una elevación suavizada (ventana de 3 × 3 celdas) y la caminata fuera de camino usa una pendiente máxima de 35 %, para no exagerar tramos cortos en laderas.
    - A pie: fórmula de Tobler según la pendiente (máx. 10 % en caminos, 30 % en senderos).
    - Bote: ríos de menos de 400 m de altitud al este de los Andes; 12 km/h si el río tiene nombre, 6 km/h si no; 10 minutos para embarcar.
    - Desde el centro poblado hasta la red se camina en línea recta, con 30 % extra por desvíos, a 80 % de la velocidad de Tobler.
@@ -42,7 +42,7 @@ Tiempo de viaje estimado desde cada uno de los ~135,000 centros poblados del Per
 
 ### Comparación con otros estudios
 
-Carrasco-Escobar y col. (2020, *Frontiers in Public Health*) estimaron una mediana de 39 minutos (RIC 20 a 93) desde los centros poblados hasta la atención primaria. Este mapa da 64 minutos. La diferencia se explica sobre todo porque incluye más caseríos y estancias pequeñas de altura de la capa del IGN, y porque modela la caminata en pendiente. Para hospitales, ese estudio da 152 minutos al nivel secundario y 448 minutos al terciario. Este mapa da 189 minutos a cualquier hospital público II o III.
+Carrasco-Escobar y col. (2020, *Frontiers in Public Health*) estimaron una mediana de 39 minutos (RIC 20 a 93) desde los centros poblados hasta la atención primaria. Este mapa da 57 minutos. La diferencia se explica sobre todo porque incluye más caseríos y estancias pequeñas de altura de la capa del IGN, y porque modela la caminata en pendiente. Para hospitales, ese estudio da 152 minutos al nivel secundario y 448 minutos al terciario. Este mapa da 176 minutos a cualquier hospital público II o III.
 
 ### Límites
 
@@ -85,7 +85,7 @@ Carrasco-Escobar y col. (2020, *Frontiers in Public Health*) estimaron una media
 
 ## Cómo citar
 
-open-good-works (2026). *Acceso a salud en Perú: tiempo de viaje a postas y hospitales públicos*, versión 1.1. https://open-good-works.github.io/acceso-salud-peru/
+open-good-works (2026). *Acceso a salud en Perú: tiempo de viaje a postas y hospitales públicos*, versión 1.2. https://open-good-works.github.io/acceso-salud-peru/
 
 ## Fuentes y licencias
 
@@ -108,9 +108,9 @@ Los datos derivados (tiempos de viaje) se publican bajo la [ODbL](https://openda
 
 This map estimates travel time from each of Peru's ~135,000 populated places (*centros poblados*) to the nearest **public primary-care facility** and the nearest **public hospital**. It gives times by vehicle or boat and on foot, along with each place's estimated population.
 
-**Key results (v1.1, facility data as of 2026-11-30):**
-- 7.4 % of people (~2.5 million) live more than 1 hour from a public primary-care facility by vehicle or boat.
-- 15.7 % (~5.2 million) live more than 2 hours from a public hospital (level II or III).
+**Key results (v1.2, facility data as of 2026-11-30):**
+- 6.4 % of people (~2.1 million) live more than 1 hour from a public primary-care facility by vehicle or boat.
+- 14.8 % (~4.9 million) live more than 2 hours from a public hospital (level II or III).
 
 **Method:**
 - **Facilities:** active facilities from the RENIPRESS registry. Public means MINSA, regional governments and municipalities. Hospitals are levels II-1 to III-2. 296 public facilities with missing or implausible coordinates were relocated to a matching village or to the district capital, and flagged.
@@ -121,7 +121,7 @@ This map estimates travel time from each of Peru's ~135,000 populated places (*c
 - **Travel time:** multi-source Dijkstra.
 - **Population:** HRSL v1.5 aggregated to ~1 km and assigned to the nearest place. Each province is scaled to its census-based total, and implausible isolated dense cells (an HRSL artifact west of Iquitos) are moved to the nearest town.
 
-**Benchmark:** Carrasco-Escobar et al. (2020) report a median of 39 minutes to primary care per populated place. This map gives 64 minutes, mainly because it includes more small high-altitude hamlets and models walking on slopes.
+**Benchmark:** Carrasco-Escobar et al. (2020) report a median of 39 minutes to primary care per populated place. This map gives 57 minutes, mainly because it includes more small high-altitude hamlets and models walking on slopes.
 
 **Limits:**
 - These are model estimates, not measurements.

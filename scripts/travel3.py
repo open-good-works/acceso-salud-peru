@@ -10,12 +10,14 @@ t0=time.time(); R=6371.0088
 # ---------- terrain
 M=np.load(os.path.join(CACHE,'elev_z10.npy')).astype(np.float32); Z,x0,y0=np.load(os.path.join(CACHE,'elev_z10_meta.npy')); n2=2**Z
 M=np.clip(M,-100,6800)
+from scipy.ndimage import uniform_filter
+MS=uniform_filter(M,size=3)   # ~450 m smoothing so single noisy pixels don't create cliffs
 def pix(lon,lat):
     px=((lon+180)/360*n2-x0)*256; r=np.radians(lat); py=((1-np.log(np.tan(r)+1/np.cos(r))/np.pi)/2*n2-y0)*256
     return np.clip(px.astype(int),1,M.shape[1]-2),np.clip(py.astype(int),1,M.shape[0]-2)
 def grad(lon,lat):
     px,py=pix(lon,lat); res=156543.03*np.cos(np.radians(lat))/n2   # m per pixel
-    gx=(M[py,px+1]-M[py,px-1])/(2*res); gy=(M[py+1,px]-M[py-1,px])/(2*res)
+    gx=(MS[py,px+1]-MS[py,px-1])/(2*res); gy=(MS[py+1,px]-MS[py-1,px])/(2*res)
     return np.sqrt(gx*gx+gy*gy)
 tobler=lambda g:6*np.exp(-3.5*(g+0.05))
 # ---------- roads
@@ -55,7 +57,7 @@ ch2km=lambda d:2*R*np.arcsin(np.clip(d/2,0,1))
 tree=cKDTree(unit(nodexy[:,1],nodexy[:,0]))
 DET=1.3
 def offroad_min(lat,lon,dkm):   # walking off-path from a point to the network
-    return dkm*DET/(0.8*tobler(np.minimum(grad(lon,lat),0.6)))*60
+    return dkm*DET/(0.8*tobler(np.minimum(grad(lon,lat),0.35)))*60
 if MODE=='calib':
     # (from, to, typical driving hours from route planners)
     TR=[('Lima','Huancayo',-12.046,-77.043,-12.068,-75.210,6.5),('Lima','Trujillo',-12.046,-77.043,-8.112,-79.029,8.5),('Cusco','Puno',-13.517,-71.979,-15.840,-70.022,6.5),
@@ -85,7 +87,7 @@ dc,ic=tree.query(unit(clat,clon)); wc=ch2km(dc)
 dv2,iv2=tree2.query(unit(vlat,vlon)); wv2=ch2km(dv2)
 dc2,ic2=tree2.query(unit(clat,clon)); wc2=ch2km(dc2)
 ov=offroad_min(vlat,vlon,wv); ov2=offroad_min(vlat,vlon,wv2); oc=offroad_min(clat,clon,wc); oc2=offroad_min(clat,clon,wc2)
-direct_speed=0.8*tobler(np.minimum(grad(vlon,vlat),0.6))
+direct_speed=0.8*tobler(np.minimum(grad(vlon,vlat),0.35))
 def run(ref,tedge,boat):
     m=len(ref); base=NN+NR if boat else NN; src=base+np.arange(m)
     ic_,oc_,iv_,ov_=(ic2,oc2,iv2,ov2) if boat else (ic,oc,iv,ov)
