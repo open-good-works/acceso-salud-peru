@@ -30,4 +30,5 @@ jobs:
           git add datos entradas
           if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
           git commit -m "Actualización automática de datos ($(date -u +%Y-%m-%d))"
+          git pull --rebase origin main
           git push

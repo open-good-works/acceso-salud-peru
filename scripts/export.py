@@ -17,7 +17,8 @@ def vrow(i):
       V['thc'][i],C['n'][V['chc'][i]],C['cod'][V['chc'][i]],V['thw'][i],C['cod'][V['chw'][i]],
       V['d1'][i]/10,V['d2'][i]/10,V['off'][i]/10,int(V['boat'][i]&1),int(V['boat'][i]>>1)]
 def zipw(name,inner,text):
-    with zipfile.ZipFile(os.path.join(OUT,name),'w',zipfile.ZIP_DEFLATED) as z: z.writestr(inner,text)
+    zi=zipfile.ZipInfo(inner,date_time=(2026,1,1,0,0,0)); zi.compress_type=zipfile.ZIP_DEFLATED
+    with zipfile.ZipFile(os.path.join(OUT,name),'w') as z: z.writestr(zi,text)
 b=io.StringIO(); w=csv.writer(b); w.writerow(VF)
 for i in range(n): w.writerow(vrow(i))
 zipw('centros_poblados_acceso_salud.csv.zip','centros_poblados_acceso_salud.csv','﻿'+b.getvalue())

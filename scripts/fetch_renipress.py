@@ -5,7 +5,9 @@ from common import ENTRADAS
 API='https://www.datosabiertos.gob.pe/api/3/action/package_show?id=registro-nacional-de-entidades-prestadoras-de-servicios-de-salud-renipress'
 try:
     req=lambda u:urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'acceso-salud-peru-bot'}),timeout=120)
-    res=json.load(req(API))['result']['resources']
+    r0=json.load(req(API))['result']
+    if isinstance(r0,list): r0=r0[0]
+    res=r0['resources']
     csvs=[]
     for r in res:
         m=re.search(r'RENIPRESS_(\d{2})-(\d{2})-(\d{4})\.csv',r.get('url',''))
