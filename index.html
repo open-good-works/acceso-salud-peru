@@ -77,7 +77,7 @@ a{color:var(--care)}
 </div>
 <h2>Cómo se viaja</h2>
 <div class="seg" role="group" aria-label="Forma de viaje">
-<button id="tCar" aria-pressed="true">En vehículo</button>
+<button id="tCar" aria-pressed="true">Vehículo o bote</button>
 <button id="tWalk" aria-pressed="false">A pie</button>
 </div>
 <div class="legend" id="legend"></div>
@@ -94,24 +94,25 @@ a{color:var(--care)}
 
 <h2 id="depTitle">Por departamento</h2>
 <p class="mute" id="depNote"></p>
-<table><thead><tr><th>Departamento</th><th></th><th class="n">%</th></tr></thead><tbody id="deps"></tbody></table>
+<table><thead><tr><th>Departamento</th><th></th><th class="n">Personas</th><th class="n">%</th></tr></thead><tbody id="deps"></tbody></table>
 
 <h2>Descargas</h2>
 <p class="mute">Para Google My Maps, Google Earth o QGIS.</p>
 <ul style="padding-left:18px;margin:0">
-<li><a href="datos/descargas/2000_centros_poblados_mas_lejos_de_posta.kml">2,000 centros poblados más lejos de una posta (KML)</a></li>
-<li><a href="datos/descargas/centros_poblados_tiempo_a_salud.geojson.zip">Todos los centros poblados con tiempos de viaje (GeoJSON, zip)</a></li>
+<li><a href="datos/descargas/2000_centros_poblados_mas_lejos_de_posta.kml">2,000 centros poblados habitados más lejos de una posta (KML)</a></li>
+<li><a href="datos/descargas/centros_poblados_tiempo_a_salud.geojson.zip">Todos los centros poblados con tiempos y población (GeoJSON, zip)</a></li>
 <li><a href="datos/descargas/establecimientos_salud_activos.geojson">Establecimientos de salud activos (GeoJSON)</a></li>
 </ul>
 <details>
 <summary>Cómo se hizo este mapa (y sus límites)</summary>
 <p><b>Tiempo de viaje estimado</b> por la red de caminos de OpenStreetMap (vía Overture Maps, noviembre 2026): primero a pie desde el centro poblado hasta el camino más cercano (4 km/h, con 30% extra por desvíos), luego por el camino hasta el establecimiento más cercano en tiempo.</p>
 <p><b>Velocidades en vehículo</b> (km/h, asfaltado / sin asfaltar): autopista 90/50, troncal 70/40, primaria 60/35, secundaria 50/30, terciaria 40/25, vecinal 30/20, trocha 20/15, senderos 3.5 a pie. <b>A pie</b>: 4 km/h por cualquier camino.</p>
-<p><b>Límites</b>: no considera pendientes, clima, tráfico ni si hay transporte disponible. En la selva mucha gente viaja por río y los ríos no están en la red, así que los tiempos allí suelen salir más altos que en la realidad (los centros poblados a más de 5 km de cualquier camino lo indican al tocarlos). Los caminos que faltan en OpenStreetMap también hacen que algunos tiempos salgan más altos.</p>
+<p><b>Ríos</b>: en vehículo o bote se pueden usar los ríos de la selva baja (menos de 400 m de altura, al este de los Andes) a 12 km/h si tienen nombre y 6 km/h si no, más 10 minutos para embarcar. Es una estimación: no considera la dirección de la corriente, ni horarios o costo de los botes.</p>
+<p><b>Límites</b>: no considera pendientes, clima, tráfico ni si hay transporte disponible. Los caminos que faltan en OpenStreetMap hacen que algunos tiempos salgan más altos.</p>
 <p><b>Postas y centros de salud públicos</b>: establecimientos activos de categoría I-1 a I-4 o superior de MINSA, gobiernos regionales, EsSalud, sanidades y municipalidades. <b>Hospitales</b>: categoría II o III, o con internamiento, de cualquier institución.</p>
 <p>Solo cuentan los establecimientos con estado ACTIVO y con coordenadas. Unos 7,000 activos no tienen coordenadas en el registro y no aparecen, así que algunas distancias reales pueden ser menores.</p>
-<p>La capa de centros poblados del IGN no incluye población: un punto puede ser un caserío de pocas familias o un pueblo grande.</p>
-<p class="mute">Fuentes: <a href="https://www.datosabiertos.gob.pe/dataset/registro-nacional-de-entidades-prestadoras-de-servicios-de-salud-renipress">RENIPRESS, SUSALUD (corte 30-11-2026)</a> · <a href="https://www.datosabiertos.gob.pe/dataset/dataset-centros-poblados">Centros Poblados, IGN (modificado 01-04-2025)</a> · Caminos: <a href="https://overturemaps.org">Overture Maps</a> / © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL) · Límites departamentales: <a href="https://github.com/juaneladio/peru-geojson">juaneladio/peru-geojson</a>.</p>
+<p><b>Población estimada</b>: del mapa de población de alta resolución de Meta y CIESIN (HRSL, calibrado con el censo), sumado en celdas de ~1 km y asignado al centro poblado más cercano. Es una aproximación: en ciudades la gente se reparte entre puntos cercanos, y muchos caseríos pequeños quedan con 0 porque sus vecinos absorben la celda.</p>
+<p class="mute">Fuentes: <a href="https://www.datosabiertos.gob.pe/dataset/registro-nacional-de-entidades-prestadoras-de-servicios-de-salud-renipress">RENIPRESS, SUSALUD (corte 30-11-2026)</a> · <a href="https://www.datosabiertos.gob.pe/dataset/dataset-centros-poblados">Centros Poblados, IGN (modificado 01-04-2025)</a> · Población: <a href="https://dataforgood.facebook.com/dfg/tools/high-resolution-population-density-maps">Meta / CIESIN HRSL</a> (CC BY 4.0) · Elevación: Mapzen Terrain Tiles · Caminos y ríos: <a href="https://overturemaps.org">Overture Maps</a> / © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL) · Límites departamentales: <a href="https://github.com/juaneladio/peru-geojson">juaneladio/peru-geojson</a>.</p>
 </details>
 </aside>
 </div>
@@ -126,7 +127,7 @@ const COLS=['#2a9d8f','#e9c46a','#f08a24','#c1121f'];
 const MODES={posta:{cuts:[5,10,20],key:'d1',ref:'c1',th:10,label:'posta o centro de salud público',al:'a la posta o centro de salud público',un:'una posta pública'},hosp:{cuts:[25,50,100],key:'d2',ref:'c2',th:50,label:'hospital',al:'al hospital',un:'un hospital'}};
 const TT={posta:{car:{key:'tpc',ref:'cpc',cuts:[30,60,120],th:60},walk:{key:'tpw',ref:'cpw',cuts:[60,120,240],th:120}},hosp:{car:{key:'thc',ref:'chc',cuts:[60,120,240],th:120},walk:{key:'thw',ref:'chw',cuts:[240,480,960],th:480}}};
 const hm=m=>m<60?`${Math.round(m)} min`:(m%60<1||m>=600)?`${Math.round(m/60)} h`:`${Math.floor(m/60)} h ${Math.round(m%60)} min`;
-let travel='car';const cur=()=>TT[mode][travel];
+let travel='car',RS;const cur=()=>TT[mode][travel];
 let mode='posta',minKm=0,V,C,tab,dep=null;
 
 const map=L.map('map',{zoomControl:true,zoomSnap:.25,preferCanvas:true,minZoom:4,maxZoom:16});
@@ -149,9 +150,9 @@ function proj(lat,lon,n){const X=new Float64Array(n),Y=new Float64Array(n);for(l
 let VX,VY,CX,CY,order;
 const band=d=>{const c=cur().cuts;return d<c[0]?0:d<c[1]?1:d<c[2]?2:3};
 const vis=i=>V[cur().key][i]>=minKm && (!dep||tab.place[V.u[i]][2]===dep);
-const villL=new Pts((g,P,sz,z)=>{const r=z<6?1.3:z<8?1.8:z<10?2.6:3.6,k=V[cur().key];
+const villL=new Pts((g,P,sz,z)=>{const r0=z<6?1.3:z<8?1.8:z<10?2.6:3.6,k=V[cur().key];
  for(let b=0;b<4;b++){g.fillStyle=COLS[b];g.beginPath();
-  for(const i of order){const d=k[i];if(band(d)!==b||!vis(i))continue;const[x,y]=P(VX[i],VY[i]);if(x<-5||y<-5||x>sz.x+5||y>sz.y+5)continue;g.moveTo(x+r,y);g.arc(x,y,r,0,7)}
+  for(const i of order){const d=k[i];if(band(d)!==b||!vis(i))continue;const[x,y]=P(VX[i],VY[i]);if(x<-5||y<-5||x>sz.x+5||y>sz.y+5)continue;const r=r0*RS[i];g.moveTo(x+r,y);g.arc(x,y,r,0,7)}
   g.fill()}});
 const grp=f=>{const lvl=f>>2,pub=f&2,gen=f&1;return lvl===2&&gen?'h':(pub&&gen&&lvl>=1?'p':'o')};
 const show={p:true,h:true,o:false};
@@ -172,7 +173,8 @@ function villHTML(i){const [di,pr,de]=tab.place[V.u[i]];const a=V[TT.posta[trave
  return `<div class="pop"><h3>${esc(V.n[i]||'Centro poblado sin nombre')}</h3><div class="mute">${esc(di)}, ${esc(pr)}, ${esc(de)}</div>
 <div class="row"><span>Posta / centro de salud más cercano:<br><b>${esc(C.n[a])}</b> (${esc(tab.cat[C.c[a]])})<br><small class="mute">${(V.d1[i]/10).toFixed(1)} km en línea recta a la más cercana</small></span><b>${hm(V[TT.posta[travel].key][i])}</b></div>
 <div class="row"><span>Hospital más cercano:<br><b>${esc(C.n[b])}</b> (${esc(tab.cat[C.c[b]])})<br><small class="mute">${(V.d2[i]/10).toFixed(1)} km en línea recta al más cercano</small></span><b>${hm(V[TT.hosp[travel].key][i])}</b></div>
-<div class="mute" style="margin-top:6px">Tiempo ${travel==='car'?'en vehículo':'a pie'}. A ${off<1?Math.round(off*1000)+' m':off.toFixed(1)+' km'} del camino más cercano.${off>5?' <b>Lejos de todo camino: si se llega por río, el tiempo real puede ser menor.</b>':''}</div></div>`}
+<div class="row"><span>Población estimada</span><b>${V.pop[i]?'~'+fmt(V.pop[i])+' personas':'sin dato'}</b></div>
+<div class="mute" style="margin-top:6px">Tiempo ${travel==='car'?'en vehículo o bote':'a pie'}. A ${off<1?Math.round(off*1000)+' m':off.toFixed(1)+' km'} del camino más cercano.${travel==='car'&&V.boat[i]?' <b>La ruta más rápida incluye viaje en bote por río'+(V.boat[i]===2?' (al hospital)':V.boat[i]===1?' (a la posta)':'')+'.</b>':''}</div></div>`}
 function openVillage(i,zoom){links.clearLayers();const ll=[V.lat[i]/1e4,V.lon[i]/1e4];const care=css('--care')||'#1d3a6e';
  for(const j of [V[TT.posta[travel].ref][i],V[TT.hosp[travel].ref][i]])L.polyline([ll,[C.lat[j]/1e4,C.lon[j]/1e4]],{color:care,weight:2,dashArray:'5 5',interactive:false}).addTo(links);
  if(zoom)map.fitBounds(L.latLngBounds([ll,[C.lat[V[TT.posta[travel].ref][i]]/1e4,C.lon[V[TT.posta[travel].ref][i]]/1e4]]).pad(.6),{maxZoom:12});
@@ -196,16 +198,17 @@ function render(){
  $('mPosta').setAttribute('aria-pressed',mode==='posta');$('tCar').setAttribute('aria-pressed',travel==='car');$('tWalk').setAttribute('aria-pressed',travel==='walk');$('mHosp').setAttribute('aria-pressed',mode==='hosp');
  const c=Q.cuts;$('legend').innerHTML=[`< ${hm(c[0])}`,`${hm(c[0])} a ${hm(c[1])}`,`${hm(c[1])} a ${hm(c[2])}`,`> ${hm(c[2])}`].map((t,b)=>`<span><i style="background:${COLS[b]}"></i>${t}</span>`).join('');
  let over=0;const s=[...k].sort((a,b)=>a-b);for(const d of k)if(d>Q.th)over++;
- const med=s[n>>1],share=over/n,oneIn=Math.round(1/share),how=travel==='car'?'en vehículo':'a pie';
- $('title').textContent=share>=.3?`${Math.round(share*100)}% de los centros poblados está a más de ${hm(Q.th)} de ${M.un}, ${how}`:`1 de cada ${oneIn} centros poblados está a más de ${hm(Q.th)} de ${M.un}, ${how}`;
- $('lead').textContent=`Cada punto es uno de los ${fmt(n)} centros poblados del Perú, coloreado según el tiempo de viaje estimado ${how} ${M.al} más cercano.`;
+ const med=s[n>>1],how=travel==='car'?'en vehículo o bote':'a pie';let pAll=0,pOver=0;for(let i=0;i<n;i++){pAll+=V.pop[i];if(k[i]>Q.th)pOver+=V.pop[i]}const pShare=pOver/pAll;
+ const big=x=>x>=1e6?`${(x/1e6).toLocaleString('es-PE',{maximumFractionDigits:1})} millones de`:x>=1e3?`${fmt(Math.round(x/1e3)*1e3)}`:fmt(Math.round(x));
+ $('title').textContent=`${big(pOver)} personas viven a más de ${hm(Q.th)} de ${M.un}, ${how}`;
+ $('lead').textContent=`Cada punto es uno de los ${fmt(n)} centros poblados del Perú, coloreado según el tiempo de viaje estimado ${how} ${M.al} más cercano. Los puntos más grandes tienen más población.`;
  const nP=C.f.filter(f=>grp(f)==='p').length,nH=C.f.filter(f=>grp(f)==='h').length;
- $('kpis').innerHTML=`<div class="kpi"><b>${hm(med)}</b><span>tiempo típico (mediana)</span></div><div class="kpi"><b>${fmt(over)}</b><span>a más de ${hm(Q.th)}</span></div><div class="kpi"><b>${fmt(mode==='posta'?nP:nH)}</b><span>${mode==='posta'?'postas y centros públicos':'hospitales'} en el mapa</span></div>`;
- const D={};for(let i=0;i<n;i++){const d=tab.place[V.u[i]][2];if(!depBounds[strip(d)])continue;(D[d]??=[0,0])[0]++;if(k[i]>Q.th)D[d][1]++}
- const rows=Object.entries(D).map(([d,[t,o]])=>[d,o/t,o]).sort((a,b)=>b[1]-a[1]);
- $('depTitle').textContent='Por departamento';$('depNote').textContent=`Porcentaje de centros poblados a más de ${hm(Q.th)} de ${M.un}, ${how}. Toca una fila para acercar el mapa.`;
- $('deps').innerHTML=rows.map(([d,p])=>`<tr class="dep${dep===d?' sel':''}" data-d="${esc(d)}" tabindex="0"><td>${dep===d?'<b>':''}${esc(d.charAt(0)+d.slice(1).toLowerCase())}${dep===d?'</b>':''}</td><td><div class="bar"><div style="width:${(p*100).toFixed(1)}%"></div></div></td><td class="n">${(p*100).toFixed(0)}%</td></tr>`).join('')
-  +(dep?`<tr><td colspan="3"><button id="allDeps" style="margin-top:8px;font:600 15px 'Source Sans 3';border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 12px;min-height:40px;cursor:pointer">Ver todo el Perú</button></td></tr>`:'');
+ $('kpis').innerHTML=`<div class="kpi"><b>${(pShare*100).toLocaleString('es-PE',{maximumFractionDigits:1})}%</b><span>de la población a más de ${hm(Q.th)}</span></div><div class="kpi"><b>${fmt(over)}</b><span>centros poblados a más de ${hm(Q.th)}</span></div><div class="kpi"><b>${hm(med)}</b><span>tiempo típico por centro poblado</span></div>`;
+ const D={};for(let i=0;i<n;i++){const d=tab.place[V.u[i]][2];if(!depBounds[strip(d)])continue;(D[d]??=[0,0])[0]+=V.pop[i];if(k[i]>Q.th)D[d][1]+=V.pop[i]}
+ const rows=Object.entries(D).map(([d,[t,o]])=>[d,t?o/t:0,o]).sort((a,b)=>b[2]-a[2]);
+ $('depTitle').textContent='Por departamento';$('depNote').textContent=`Personas (estimadas) y porcentaje de la población del departamento a más de ${hm(Q.th)} de ${M.un}, ${how}. Toca una fila para acercar el mapa.`;
+ $('deps').innerHTML=rows.map(([d,p,o])=>`<tr class="dep${dep===d?' sel':''}" data-d="${esc(d)}" tabindex="0"><td>${dep===d?'<b>':''}${esc(d.charAt(0)+d.slice(1).toLowerCase())}${dep===d?'</b>':''}</td><td><div class="bar"><div style="width:${(p*100).toFixed(1)}%"></div></div></td><td class="n">${fmt(Math.round(o/100)*100)}</td><td class="n">${(p*100).toFixed(0)}%</td></tr>`).join('')
+  +(dep?`<tr><td colspan="4"><button id="allDeps" style="margin-top:8px;font:600 15px 'Source Sans 3';border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 12px;min-height:40px;cursor:pointer">Ver todo el Perú</button></td></tr>`:'');
  villL.redraw();clinL.redraw()}
 $('deps').addEventListener('click',e=>{if(e.target.id==='allDeps'){dep=null;map;
 const PERU=[[-18.4,-81.4],[-0.0,-68.6]];map.fitBounds(PERU);render();return}const tr=e.target.closest('tr.dep');if(!tr)return;dep=tr.dataset.d;const b=depBounds[strip(dep)];if(b)map.fitBounds(b);render()});
@@ -232,7 +235,7 @@ async function load(url){const r=await fetch(url);const rd=r.body.getReader();co
  return JSON.parse(await new Blob(parts).text())}
 Promise.all([load('datos/clinics.json'),load('datos/ccpp.json')]).then(([cj,vj])=>{
  C=cj.C;tab=cj.tab;V=vj;[CX,CY]=proj(C.lat,C.lon,C.lat.length);[VX,VY]=proj(V.lat,V.lon,V.lat.length);
- order=Array.from(V.lat.keys());
+ order=Array.from(V.lat.keys());RS=Float32Array.from(V.pop,p=>Math.min(2.6,Math.max(.7,.55+.32*Math.log10(p+1))));
  villL.addTo(map);clinL.addTo(map);syncRange();render();$('load').remove()})
  .catch(e=>{$('load').textContent='No se pudieron cargar los datos.';console.error(e)});
 }
