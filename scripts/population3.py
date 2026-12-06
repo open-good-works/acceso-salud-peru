@@ -1,7 +1,9 @@
 # Population per centro poblado from Meta/CIESIN HRSL:
 # 1) dense HRSL cells (>3000 people per ~1 km cell) with no town (city or district capital) farther than 8 km are
 #    treated as misplaced and moved to the nearest town within 40 km (fixes e.g. an HRSL artifact west of Iquitos);
-# 2) each cell goes to the nearest centro poblado within 10 km;
+# 2) each cell goes to the nearest centro poblado within 10 km whose travel time to a posta is similar to the cell's own
+#    (|difference| <= half the larger time + 15 min; else simply the nearest). This stops city population being counted
+#    in a remote hillside village just outside town (e.g. Lima's eastern edge);
 # 3) each province is scaled to its census-based total (Overture Maps divisions).
 import numpy as np, json, os, sys, shapely, shapefile
 from scipy.spatial import cKDTree
@@ -12,7 +14,9 @@ iy,ix=np.nonzero(grid>0); pop=grid[iy,ix]; lat=LAT0+(iy+.5)*G; lon=LON0+(ix+.5)*
 O=json.load(open(os.path.join(CACHE,'overture_pe_pop.json')))
 provs=[(n,p,shapely.from_geojson(g)) for n,p,g in O['cty'] if p]
 peru=shapely.union_all([g for _,_,g in provs]).buffer(0.005)
-inp=shapely.contains_xy(peru,lon,lat); lat,lon,pop=lat[inp],lon[inp],pop[inp]
+CT=np.load(os.path.join(CACHE,'cell_times.npz')); assert (CT['hy']==iy).all() and (CT['hx']==ix).all()
+ctp=CT['p'].astype(float)
+inp=shapely.contains_xy(peru,lon,lat); lat,lon,pop,ctp=lat[inp],lon[inp],pop[inp],ctp[inp]
 def unit(la,lo):
     la,lo=np.radians(la),np.radians(lo); return np.c_[np.cos(la)*np.cos(lo),np.cos(la)*np.sin(lo),np.sin(la)]
 r=shapefile.Reader(CCPP,encoding='utf-8')
@@ -20,10 +24,14 @@ town=np.array([[sh.points[0][1],sh.points[0][0]] for rec,sh in zip(r.iterRecords
 tt=cKDTree(unit(town[:,0],town[:,1])); td,ti=tt.query(unit(lat,lon)); tkm=2*6371*np.arcsin(np.clip(td/2,0,1))
 mis=(pop>3000)&(tkm>8)&(tkm<40)
 print('misplaced dense cells',mis.sum(),'people moved',pop[mis].sum().round())
-lat=np.where(mis,town[ti,0],lat); lon=np.where(mis,town[ti,1],lon)
+lat=np.where(mis,town[ti,0],lat); lon=np.where(mis,town[ti,1],lon); ctp=np.where(mis,np.nan,ctp)
 V=json.load(open(SITE+'/ccpp.json')); n=len(V['lat'])
 vlat=np.array(V['lat'])/1e4; vlon=np.array(V['lon'])/1e4
-vt=cKDTree(unit(vlat,vlon)); d,i=vt.query(unit(lat,lon)); km=2*6371*np.arcsin(np.clip(d/2,0,1))
+vt=cKDTree(unit(vlat,vlon)); d8,i8=vt.query(unit(lat,lon),k=8); km8=2*6371*np.arcsin(np.clip(d8/2,0,1))
+tv=np.array(V['tpc'],float)[i8]; tc=ctp[:,None]
+okk=(km8<10)&(np.abs(tv-tc)<=0.5*np.maximum(tv,tc)+15)
+pick=np.where(okk.any(1),okk.argmax(1),0); i=i8[np.arange(len(pick)),pick]; km=km8[np.arange(len(pick)),pick]
+print('cells not given to their nearest village',int((pick>0).sum()),'people',pop[pick>0].sum().round())
 ok=km<10; H=np.bincount(i[ok],weights=pop[ok],minlength=n)
 print('HRSL in Peru',pop.sum().round(),'assigned',pop[ok].sum().round())
 P=H.copy(); prov_of=-np.ones(n,int)
@@ -39,3 +47,4 @@ tpc=np.array(V['tpc']);thc=np.array(V['thc'])
 print('people >1h posta',P[tpc>60].sum().round(),(P[tpc>60].sum()/P.sum()).round(3),' >2h hosp',P[thc>120].sum().round(),(P[thc>120].sum()/P.sum()).round(3))
 for nm in ['AYACUCHO','LIBERTAD','IQUITOS']:
     k=[x for x in range(n) if V['n'][x]==nm and -3.95<vlat[x]<-3.6 and -73.7<vlon[x]<-73.1]; print(nm,[int(P[x]) for x in k])
+cp_=np.nan_to_num(ctp,nan=0); print('cell-based check: people >1h posta',(pop[cp_>60].sum()/pop.sum()).round(3))

@@ -9,13 +9,13 @@ grp=lambda f:'hospital_publico' if (f>>2)==2 and f&2 and f&1 else ('posta_public
 VF=['id','centro_poblado','distrito','provincia','departamento','lat','lon','altitud_m','poblacion_estimada',
     'min_posta_vehiculo_bote','posta_cercana_vehiculo','posta_cercana_vehiculo_renipress','min_posta_a_pie','posta_cercana_a_pie_renipress',
     'min_hospital_vehiculo_bote','hospital_cercano_vehiculo','hospital_cercano_vehiculo_renipress','min_hospital_a_pie','hospital_cercano_a_pie_renipress',
-    'km_linea_recta_posta','km_linea_recta_hospital','km_a_camino','ruta_bote_posta','ruta_bote_hospital']
+    'km_linea_recta_posta','km_linea_recta_hospital','km_a_camino','ruta_bote_posta','ruta_bote_hospital','confianza']
 def vrow(i):
     di,pr,de=tab['place'][V['u'][i]]
     return [i,V['n'][i],di,pr,de,V['lat'][i]/1e4,V['lon'][i]/1e4,V['elev'][i],V['pop'][i],
       V['tpc'][i],C['n'][V['cpc'][i]],C['cod'][V['cpc'][i]],V['tpw'][i],C['cod'][V['cpw'][i]],
       V['thc'][i],C['n'][V['chc'][i]],C['cod'][V['chc'][i]],V['thw'][i],C['cod'][V['chw'][i]],
-      V['d1'][i]/10,V['d2'][i]/10,V['off'][i]/10,int(V['boat'][i]&1),int(V['boat'][i]>>1)]
+      V['d1'][i]/10,V['d2'][i]/10,V['off'][i]/10,int(V['boat'][i]&1),int(V['boat'][i]>>1),['alta','media','baja'][V['q'][i]]]
 def zipw(name,inner,text):
     zi=zipfile.ZipInfo(inner,date_time=(2026,1,1,0,0,0)); zi.compress_type=zipfile.ZIP_DEFLATED
     with zipfile.ZipFile(os.path.join(OUT,name),'w') as z: z.writestr(zi,text)

@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: "Si usas estos datos, cítalos así. / If you use this data, please cite it as below."
+title: "Acceso a salud en Perú: tiempo de viaje a postas y hospitales públicos"
+type: dataset
+authors:
+  - name: "open-good-works"
+version: "1.3"
+date-released: "2026-12-06"
+url: "https://open-good-works.github.io/acceso-salud-peru/"
+repository-code: "https://github.com/open-good-works/acceso-salud-peru"
+abstract: >-
+  Estimated travel time from each of Peru's ~135,000 populated places to the
+  nearest public primary-care facility and public hospital, by vehicle or boat
+  and on foot, with estimated population and a per-place confidence flag.
+  Built from RENIPRESS (SUSALUD), IGN populated places, OpenStreetMap roads and
+  rivers via Overture Maps, Meta/CIESIN HRSL population and Mapzen terrain.
+keywords:
+  - Peru
+  - health access
+  - travel time
+  - accessibility
+  - primary care
+  - RENIPRESS
+  - OpenStreetMap
+license: ODbL-1.0
+references:
+  - type: article
+    title: "Travel Time to Health Facilities as a Marker of Geographical Accessibility Across Heterogeneous Land Coverage in Peru"
+    authors:
+      - family-names: "Carrasco-Escobar"
+        given-names: "Gabriel"
+    journal: "Frontiers in Public Health"
+    year: 2020
+    doi: "10.3389/fpubh.2020.00498"

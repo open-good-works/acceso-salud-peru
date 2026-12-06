@@ -137,7 +137,9 @@ a{color:var(--care)}
 <h2>Cómo se calcula</h2>
 <p>Desde cada centro poblado se camina hasta el camino o río más cercano y luego se sigue la ruta más rápida hasta el establecimiento. Las velocidades dependen del tipo de camino y de si está asfaltado, y bajan en terreno empinado (calibradas con 12 viajes entre ciudades, error medio de ~10%). A pie se usa la fórmula de Tobler según la pendiente. En la selva baja se puede viajar en bote (12 km/h por ríos con nombre, 6 km/h por los demás, más 10 min para embarcar).</p>
 <p><b>Postas</b>: establecimientos públicos (MINSA, gobiernos regionales, municipalidades) de categoría I-1 en adelante. <b>Hospitales</b>: públicos de categoría II-1, II-2, III-1 y III-2. EsSalud, FF.AA., policía y privados se muestran, pero no cuentan porque no atienden a toda la población.</p>
-<p><b>Población</b>: estimación de alta resolución de Meta y CIESIN (HRSL), sumada en celdas de ~1 km y asignada al centro poblado más cercano.</p>
+<p><b>Confianza</b>: cada centro poblado tiene una confianza alta, media o baja. Es <i>baja</i> si está a más de 5 km de un camino, si la posta tiene ubicación aproximada, o si el tiempo implica avanzar a menos de 1 km/h en línea recta (señal de senderos que faltan en el mapa). Los tiempos con confianza baja conviene confirmarlos localmente. Las piezas sueltas de caminos que no se conectan con el resto se unen caminando al camino más cercano, y el tiempo en vehículo nunca es mayor que a pie.</p>
+<p><b>Comparación con otros estudios</b>: ver la <a href="https://github.com/open-good-works/acceso-salud-peru/blob/main/VALIDACION.md">página de validación</a>.</p>
+<p><b>Población</b>: estimación de alta resolución de Meta y CIESIN (HRSL), sumada en celdas de ~1 km y asignada al centro poblado cercano con un tiempo de viaje parecido al de la celda.</p>
 <h3>Límites</h3>
 <ul style="padding-left:18px;margin:0">
 <li>Son estimaciones: no consideran clima, estado real de las vías, horarios ni costo del transporte, ni la corriente de los ríos.</li>
@@ -229,12 +231,13 @@ function clinicHTML(j){const[di,pr,de]=tab.place[C.u[j]];return`<div class="pop"
 <div class="row"><span>Categoría</span><b>${esc(tab.cat[C.c[j]])}</b></div><div class="row"><span>Institución</span><b>${esc(tab.inst[C.i[j]])}</b></div>
 ${C.t[j]?`<div class="row"><span>Teléfono</span><b>${esc(C.t[j])}</b></div>`:''}${C.h[j]?`<div class="row"><span>Horario</span><b>${esc(C.h[j])}</b></div>`:''}
 <div class="row"><span>${esc(cap(di))}, ${esc(cap(pr))}, ${esc(cap(de))}</span></div><div class="mute" style="margin-top:6px">Código RENIPRESS ${esc(C.cod[j])}. ${FX[C.fx[j]]||''}</div></div>`}
-function villHTML(i){const[di,pr,de]=tab.place[V.u[i]],a=V[TT.posta[travel].ref][i],b=V[TT.hosp[travel].ref][i],off=V.off[i]/10,bt=V.boat[i];
+function villHTML(i){const[di,pr,de]=tab.place[V.u[i]],a=V[TT.posta[travel].ref][i],b=V[TT.hosp[travel].ref][i],off=V.off[i]/10,bt=V.boat[i],cq=(V.q||[])[i];
  return`<div class="pop"><h3>${esc(V.n[i]||'Centro poblado sin nombre')}</h3><div class="mute">${esc(cap(di))}, ${esc(cap(pr))}, ${esc(cap(de))} · ${fmt(V.elev[i])} m s. n. m.</div>
 <div class="row"><span>Posta más cercana en tiempo:<br><b>${esc(C.n[a])}</b> (${esc(tab.cat[C.c[a]])})</span><b>${hm(V[TT.posta[travel].key][i])}</b></div>
 <div class="row"><span>Hospital público más cercano en tiempo:<br><b>${esc(C.n[b])}</b> (${esc(tab.cat[C.c[b]])})</span><b>${hm(V[TT.hosp[travel].key][i])}</b></div>
 <div class="row"><span>Población estimada</span><b>${V.pop[i]?'~'+fmt(V.pop[i]):'sin dato'}</b></div>
-<div class="mute" style="margin-top:6px">Tiempos ${how()}. A ${off<1?Math.round(off*1000)+' m':off.toFixed(1)+' km'} del camino más cercano.${travel==='car'&&bt?' La ruta más rápida incluye bote por río'+(bt===2?' (al hospital)':bt===1?' (a la posta)':'')+'.':''}</div></div>`}
+<div class="mute" style="margin-top:6px">Tiempos ${how()}. A ${off<1?Math.round(off*1000)+' m':off.toFixed(1)+' km'} del camino más cercano.${travel==='car'&&bt?' La ruta más rápida incluye bote por río'+(bt===2?' (al hospital)':bt===1?' (a la posta)':'')+'.':''}${cq!=null?` <b>Confianza del cálculo: ${QN[cq]}</b>.${cq?' Conviene confirmar con la red de salud local.':''}`:''}</div></div>`}
+const QN=['alta','media','baja'];
 function openVillage(i,zoom){links.clearLayers();const ll=[V.lat[i]/1e4,V.lon[i]/1e4],care=css('--care'),ends=[V[TT.posta[travel].ref][i],V[TT.hosp[travel].ref][i]];
  for(const j of ends)L.polyline([ll,[C.lat[j]/1e4,C.lon[j]/1e4]],{color:care,weight:2,dashArray:'5 5',interactive:false}).addTo(links);
  if(zoom)map.fitBounds(L.latLngBounds([ll,[C.lat[ends[0]]/1e4,C.lon[ends[0]]/1e4]]).pad(.6),{maxZoom:12});
@@ -286,7 +289,7 @@ function render(){
   ids.sort((a,b)=>V.pop[b]*(k[b]-th)-V.pop[a]*(k[a]-th));rankRows=ids;
   $('rankNote').textContent=`Centros poblados habitados a más de ${hm(th)}, ordenados por prioridad (personas × tiempo de más). Útil para ubicar brigadas o campañas móviles.`;
   thead.innerHTML=`<tr><th>Centro poblado</th><th class="n">Personas</th><th class="n">Tiempo</th></tr>`;
-  tb.innerHTML=ids.slice(0,60).map(i=>{const pl=tab.place[V.u[i]];return`<tr tabindex="0" data-v="${i}"><td>${esc(V.n[i]||'Sin nombre')}<br><small class="mute">${esc(cap(pl[0]))}, ${esc(cap(pl[2]))}</small></td><td class="n">~${fmt(V.pop[i])}</td><td class="n">${hm(k[i])}</td></tr>`}).join('')||'<tr><td colspan="3" class="mute">Ningún centro poblado habitado supera ese tiempo en esta zona.</td></tr>';
+  tb.innerHTML=ids.slice(0,60).map(i=>{const pl=tab.place[V.u[i]];return`<tr tabindex="0" data-v="${i}"><td>${esc(V.n[i]||'Sin nombre')}<br><small class="mute">${esc(cap(pl[0]))}, ${esc(cap(pl[2]))}${(V.q||[])[i]===2?' · confianza baja':''}</small></td><td class="n">~${fmt(V.pop[i])}</td><td class="n">${hm(k[i])}</td></tr>`}).join('')||'<tr><td colspan="3" class="mute">Ningún centro poblado habitado supera ese tiempo en esta zona.</td></tr>';
   $('rankMore').textContent=ids.length>60?`Se muestran 60 de ${fmt(ids.length)}. El CSV incluye todos.`:'';
  }
  villL.redraw();clinL.redraw()}
@@ -297,8 +300,8 @@ const q=v=>{const s=String(v??'');return/[",\n;]/.test(s)?'"'+s.replace(/"/g,'""
 function csv(){const Q=cur(),k=V[Q.key],L=[];
  if(rankRows.length&&rankRows[0].pl){L.push('departamento,provincia,distrito,personas_estimadas,personas_lejos,porcentaje_lejos,centros_poblados,centros_poblados_lejos,minutos_promedio_ponderado,umbral_minutos,destino,modo');
   for(const g of rankRows)L.push([g.pl[2],g.lvl<2?g.pl[1]:'',g.lvl<1?g.pl[0]:'',Math.round(g.p),Math.round(g.po),g.p?(g.po/g.p*100).toFixed(1):0,g.c,g.co,g.p?Math.round(g.ws/g.p):'',th,mode,travel].map(q).join(','))}
- else{L.push('centro_poblado,distrito,provincia,departamento,lat,lon,personas_estimadas,minutos,establecimiento_mas_cercano,codigo_renipress,km_a_camino,ruta_con_bote,umbral_minutos,destino,modo');
-  for(const i of rankRows){const pl=tab.place[V.u[i]],j=V[Q.ref][i];L.push([V.n[i],pl[0],pl[1],pl[2],V.lat[i]/1e4,V.lon[i]/1e4,V.pop[i],k[i],C.n[j],C.cod[j],V.off[i]/10,V.boat[i]?'si':'no',th,mode,travel].map(q).join(','))}}
+ else{L.push('centro_poblado,distrito,provincia,departamento,lat,lon,personas_estimadas,minutos,establecimiento_mas_cercano,codigo_renipress,km_a_camino,ruta_con_bote,confianza,umbral_minutos,destino,modo');
+  for(const i of rankRows){const pl=tab.place[V.u[i]],j=V[Q.ref][i];L.push([V.n[i],pl[0],pl[1],pl[2],V.lat[i]/1e4,V.lon[i]/1e4,V.pop[i],k[i],C.n[j],C.cod[j],V.off[i]/10,V.boat[i]?'si':'no',V.q?QN[V.q[i]]:'',th,mode,travel].map(q).join(','))}}
  return L.join('\n')}
 const fname=()=>`acceso_salud_${mode}_${travel}_${th}min_${area?strip(area.filter(Boolean).join('_')).replace(/[^A-Z0-9]+/g,'-'):'PERU'}_${group==='area'?'zonas':'centros-poblados'}.csv`;
 $('dlCsv').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv()],{type:'text/csv;charset=utf-8'}));a.download=fname();document.body.appendChild(a);a.click();a.remove();toast('Descargando '+fname())}catch(e){toast('No se pudo descargar aquí. Usa Copiar CSV.')}};

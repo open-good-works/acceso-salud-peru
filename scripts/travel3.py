@@ -58,6 +58,17 @@ tree=cKDTree(unit(nodexy[:,1],nodexy[:,0]))
 DET=1.3
 def offroad_min(lat,lon,dkm):   # walking off-path from a point to the network
     return dkm*DET/(0.8*tobler(np.minimum(grad(lon,lat),0.35)))*60
+# ---------- bridge road islands: OSM often has short road/path pieces not joined to the main network.
+# Each island gets one off-road walking link (same speed rule as village access) to the nearest node of the main network.
+from scipy.sparse.csgraph import connected_components
+_,lab=connected_components(coo_matrix((np.ones(len(a)),(a,b)),shape=(NN,NN)),directed=False)
+big=np.bincount(lab).argmax(); isl=np.where(lab!=big)[0]; main=np.where(lab==big)[0]
+dm,jm=cKDTree(unit(nodexy[main,1],nodexy[main,0])).query(unit(nodexy[isl,1],nodexy[isl,0])); dk=ch2km(dm)
+o=np.lexsort((dk,lab[isl])); first=np.r_[True,lab[isl][o][1:]!=lab[isl][o][:-1]]; sel=o[first]
+ba=isl[sel]; bb=main[jm[sel]]; mid=(nodexy[ba]+nodexy[bb])/2
+bt=dk[sel]*DET/(0.8*tobler(np.minimum(grad(mid[:,0],mid[:,1]),0.35)))*60
+a=np.r_[a,ba]; b=np.r_[b,bb]; tdrive=np.r_[tdrive,bt]; twalk=np.r_[twalk,bt]
+print('islands bridged',len(ba),'median km',np.median(dk[sel]).round(2))
 if MODE=='calib':
     # (from, to, typical driving hours from route planners)
     TR=[('Lima','Huancayo',-12.046,-77.043,-12.068,-75.210,6.5),('Lima','Trujillo',-12.046,-77.043,-8.112,-79.029,8.5),('Cusco','Puno',-13.517,-71.979,-15.840,-70.022,6.5),
@@ -84,29 +95,49 @@ prim=np.where(pub&gen&(lvl>=1))[0]; hosp=np.where(pub&gen&(lvl==2))[0]
 vlat=np.array(V['lat'])/1e4; vlon=np.array(V['lon'])/1e4
 dv,iv=tree.query(unit(vlat,vlon)); wv=ch2km(dv)
 dc,ic=tree.query(unit(clat,clon)); wc=ch2km(dc)
-dv2,iv2=tree2.query(unit(vlat,vlon)); wv2=ch2km(dv2)
 dc2,ic2=tree2.query(unit(clat,clon)); wc2=ch2km(dc2)
-ov=offroad_min(vlat,vlon,wv); ov2=offroad_min(vlat,vlon,wv2); oc=offroad_min(clat,clon,wc); oc2=offroad_min(clat,clon,wc2)
-direct_speed=0.8*tobler(np.minimum(grad(vlon,vlat),0.35))
-def run(ref,tedge,boat):
+oc=offroad_min(clat,clon,wc); oc2=offroad_min(clat,clon,wc2)
+def pts(lat,lon):   # how a set of points joins the network: nearest node (roads only / roads+rivers) and walking minutes to it
+    d1_,i1_=tree.query(unit(lat,lon)); d2_,i2_=tree2.query(unit(lat,lon))
+    return dict(lat=lat,lon=lon,iv=i1_,ov=offroad_min(lat,lon,ch2km(d1_)),iv2=i2_,ov2=offroad_min(lat,lon,ch2km(d2_)),sp=0.8*tobler(np.minimum(grad(lon,lat),0.35)))
+VP=pts(vlat,vlon)
+# HRSL population cells (~1 km): their own travel times are used to give each cell to a nearby village with similar access (population3.py)
+HG=np.load(os.path.join(CACHE,'hrsl_001.npy')); hy,hx=np.nonzero(HG>0); CP=pts(-19.0+(hy+.5)*0.01,-82.0+(hx+.5)*0.01)
+def run(ref,tedge,boat,PS=(VP,)):
     m=len(ref); base=NN+NR if boat else NN; src=base+np.arange(m)
-    ic_,oc_,iv_,ov_=(ic2,oc2,iv2,ov2) if boat else (ic,oc,iv,ov)
+    ic_,oc_=(ic2,oc2) if boat else (ic,oc)
     ea,eb,et=(np.r_[a,ra,la_],np.r_[b,rb,lb_],np.r_[tedge,rt,lt_]) if boat else (a,b,tedge)
     G=coo_matrix((np.r_[et,et,oc_[ref],oc_[ref]]+1e-6,(np.r_[ea,eb,src,ic_[ref]],np.r_[eb,ea,ic_[ref],src])),shape=(base+m,base+m)).tocsr()
     D,P,S=dijkstra(G,directed=True,indices=src,min_only=True,return_predecessors=True)
-    tt=D[iv_]+ov_; who=S[iv_]-base
-    ct=cKDTree(unit(clat[ref],clon[ref])); dd,jj=ct.query(unit(vlat,vlon)); tw=ch2km(dd)*DET/direct_speed*60
-    use=~np.isfinite(tt)|(tw<tt); return np.where(use,tw,tt),ref[np.where(use,jj,who).astype(int)]
+    ct=cKDTree(unit(clat[ref],clon[ref])); res=[]
+    for Q in PS:
+        iv_,ov_=(Q['iv2'],Q['ov2']) if boat else (Q['iv'],Q['ov'])
+        tt=D[iv_]+ov_; who=S[iv_]-base
+        dd,jj=ct.query(unit(Q['lat'],Q['lon'])); tw=ch2km(dd)*DET/Q['sp']*60
+        use=~np.isfinite(tt)|(tw<tt); res.append((np.where(use,tw,tt),ref[np.where(use,jj,who).astype(int)]))
+    return res
 out={}
 for nm,ref in (('p',prim),('h',hosp)):
     for md,te,bt in (('car',tdrive,True),('walk',twalk,False),('road',tdrive,False)):
-        out[nm+md]=run(ref,te,bt); tt=out[nm+md][0]
+        r_=run(ref,te,bt,(VP,CP) if md!='road' else (VP,)); out[nm+md]=r_[0]; tt=out[nm+md][0]
+        if md!='road': out['cell'+nm+md]=r_[1][0]
         print(nm,md,'median',np.median(tt).round(1),'>60',(tt>60).mean().round(3),'>120',(tt>120).mean().round(3))
+    # walking is always an option, so "vehicle or boat" is never slower than walking
+    (tc,cc),(tw_,cw)=out[nm+'car'],out[nm+'walk']; w_=tw_<tc
+    out[nm+'car']=(np.where(w_,tw_,tc),np.where(w_,cw,cc)); print(nm,'car replaced by walk',w_.sum())
 cap=lambda arr:[int(min(round(x),65000)) for x in arr]
 V['tpc']=cap(out['pcar'][0]);V['cpc']=[int(x) for x in out['pcar'][1]];V['tpw']=cap(out['pwalk'][0]);V['cpw']=[int(x) for x in out['pwalk'][1]]
 V['thc']=cap(out['hcar'][0]);V['chc']=[int(x) for x in out['hcar'][1]];V['thw']=cap(out['hwalk'][0]);V['chw']=[int(x) for x in out['hwalk'][1]]
 V['off']=[int(round(x*10)) for x in wv]
 V['boat']=[int(p<0.9*q)+2*int(h_<0.9*r_) for p,q,h_,r_ in zip(out['pcar'][0],out['proad'][0],out['hcar'][0],out['hroad'][0])]
+# confidence flag per village: 0 high, 1 medium, 2 low (see README "Confianza")
+fx=np.array(C['fx']); tp=out['pcar'][0]; d1=np.array(V['d1'])/10
+spd=np.where(tp>0,d1/np.maximum(tp,1e-6)*60,99); far=d1>3
+low=(wv>5)|(far&(spd<1)); med=(wv>2)|(far&(spd<2))|(lab[iv]!=big)|(fx[out['pcar'][1]]>0)
+V['q']=[int(x) for x in np.where(low,2,np.where(med,1,0))]
+print('confianza alta/media/baja',np.bincount(V['q'],minlength=3))
 px,py=pix(vlon,vlat); V['elev']=[int(x) for x in M[py,px]]
+cellt={k:np.minimum(out['cell'+k+'car'],out['cell'+k+'walk']).astype(np.float32) for k in 'ph'}
+np.savez_compressed(os.path.join(CACHE,'cell_times.npz'),hy=hy,hx=hx,p=cellt['p'],h=cellt['h'])
 json.dump(V,open(SITE+'/ccpp.json','w'),ensure_ascii=False,separators=(',',':'))
 print('total',round(time.time()-t0))
