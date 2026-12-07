@@ -1,4 +1,4 @@
-import rasterio, numpy as np, time, os, sys
+import rasterio, numpy as np, time, os, sys, json, shapely
 from rasterio.windows import from_bounds, Window
 from concurrent.futures import ThreadPoolExecutor
 from common import *
@@ -8,6 +8,10 @@ tiles=['cog_globallat_-10_lon_-70_general-v1.5.5.tif','cog_globallat_-10_lon_-80
  'cog_globallat_-20_lon_-80_general-v1.5.4.tif','cog_globallat_0_lon_-70_general-v1.5.4.tif','cog_globallat_-10_lon_-90_general-v1.5.5.tif','cog_globallat_-20_lon_-70_general-v1.5.4.tif']
 G=0.01; LAT0,LON0=-19.0,-82.0; NY,NX=int(20/G),int(14/G)  # -19..1, -82..-68
 grid=np.zeros((NY,NX))
+# keep only HRSL pixels (~30 m) inside Peru, so towns across the border (Atalaia do Norte, Benjamin Constant, Tabatinga/Leticia...)
+# are not counted in Peruvian villages; a 0.001 deg (~110 m) margin keeps coastal pixels
+O=json.load(open(os.path.join(CACHE,'overture_pe_pop.json')))
+PERU=shapely.union_all([shapely.from_geojson(g) for _,p,g in O['cty'] if p]).buffer(0.001)
 def job(args):
     t,lat,lon=args
     with rasterio.open(B+t) as r:
@@ -21,6 +25,11 @@ def job(args):
         ys,xs=np.nonzero(np.nan_to_num(a)>0)
         if len(ys)==0: return None
         v=a[ys,xs]; lon_=tr.c+(xs+.5)*tr.a; lat_=tr.f+(ys+.5)*tr.e
+        box=shapely.box(W,S,E,N)
+        if not PERU.intersects(box): return None
+        if not PERU.contains(box):
+            part=PERU.intersection(box)
+            shapely.prepare(part); k=shapely.contains_xy(part,lon_,lat_); lat_,lon_,v=lat_[k],lon_[k],v[k]
         return lat_,lon_,v
 jobs=[(t,lat,lon) for t in tiles for lat in range(-19,1) for lon in range(-82,-68)]
 t0=time.time();done=0

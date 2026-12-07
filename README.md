@@ -17,13 +17,13 @@ Tiempo de viaje estimado desde cada uno de los ~135,000 centros poblados del Per
 | Investigadores | Descargas completas (CSV, GeoJSON), diccionario de datos, código y método reproducible (`scripts/`). |
 | Estudiantes y público | "Cómo leer este mapa" en la página, en lenguaje simple. |
 
-## Resultados principales (versión 1.4, datos de establecimientos al 30/11/2026)
+## Resultados principales (versión 1.4.1, datos de establecimientos al 30/11/2026)
 
-- **6.1 %** de la población (~2.0 millones de personas) vive a más de **1 hora** de una posta pública, en vehículo o bote.
-- **14.6 %** (~4.9 millones) vive a más de **2 horas** de un hospital público (categoría II o III).
-- **5.4 %** (~1.8 millones) vive a más de **2 horas** de un centro de salud público (I-3 o más).
-- **37.1 %** (~12.4 millones) vive a más de **4 horas** de un hospital público de alta complejidad (III-1 o III-2).
-- Sumar **EsSalud** cambia poco: 6.1 % sigue a más de 1 hora de una posta y 14.4 % a más de 2 horas de un hospital, porque casi todos sus establecimientos están en ciudades que ya tienen uno público. Donde más ayuda es en alta complejidad (33.7 % a más de 4 horas).
+- **6.0 %** de la población (~2.0 millones de personas) vive a más de **1 hora** de una posta pública, en vehículo o bote.
+- **14.4 %** (~4.8 millones) vive a más de **2 horas** de un hospital público (categoría II o III).
+- **5.2 %** (~1.7 millones) vive a más de **2 horas** de un centro de salud público (I-3 o más).
+- **37.0 %** (~12.3 millones) vive a más de **4 horas** de un hospital público de alta complejidad (III-1 o III-2).
+- Sumar **EsSalud** cambia poco: 6.0 % sigue a más de 1 hora de una posta y 14.1 % a más de 2 horas de un hospital, porque casi todos sus establecimientos están en ciudades que ya tienen uno público. Donde más ayuda es en alta complejidad (33.5 % a más de 4 horas).
 - Por centro poblado, la mediana es 56 minutos a una posta y 2 h 54 min a un hospital público; como la mayoría de la población vive en ciudades, la mediana por persona es de 4 y 12 minutos.
 
 ## Método
@@ -42,10 +42,11 @@ Tiempo de viaje estimado desde cada uno de los ~135,000 centros poblados del Per
 4. **Tiempo de viaje**: algoritmo de Dijkstra con todos los establecimientos como origen; se toma el más cercano en tiempo. Si caminar en línea recta es más rápido, se usa eso.
    - Desde la versión 1.3, las piezas de caminos que OpenStreetMap no conecta con el resto de la red (13,149 "islas", casi todas a menos de 200 m) se unen al camino principal más cercano con un tramo a pie.
    - El tiempo "en vehículo o bote" nunca es mayor que el tiempo a pie, porque caminar siempre es una opción.
-   - **Confianza** de cada centro poblado: *baja* si está a más de 5 km de un camino, o si el tiempo a la posta implica avanzar a menos de 1 km/h en línea recta (señal de senderos que faltan en OpenStreetMap); *media* si está a más de 2 km de un camino, si implica menos de 2 km/h, si su camino más cercano era una isla, o si la posta tiene ubicación aproximada; *alta* en los demás casos. Resultado: 98,409 alta, 29,741 media y 6,704 baja (unas 185,000 personas).
+   - **Confianza** de cada centro poblado: *baja* si está a más de 5 km de un camino, o si el tiempo a la posta implica avanzar a menos de 1 km/h en línea recta (señal de senderos que faltan en OpenStreetMap); *media* si está a más de 2 km de un camino, si implica menos de 2 km/h, si su camino más cercano era una isla, o si la posta tiene ubicación aproximada; *alta* en los demás casos. Resultado: 98,409 alta, 29,741 media y 6,704 baja (unas 178,000 personas).
 5. **Población**: High Resolution Settlement Layer (HRSL v1.5, Meta y CIESIN), sumada en celdas de ~1 km y asignada al centro poblado más cercano (máx. 10 km) **cuyo tiempo de viaje a la posta se parezca al de la propia celda** (diferencia de hasta la mitad del mayor + 15 min; si ninguno cumple, el más cercano). Así la población de una ciudad no se cuenta en un caserío de ladera vecino con peor acceso (antes pasaba en el borde este de Lima, en los anexos de Jicamarca).
    - Cada provincia se ajusta a su población oficial (datos censales vía Overture Maps).
-   - Celdas muy densas (>3,000 personas) a más de 8 km de cualquier ciudad o capital de distrito se tratan como errores de ubicación de HRSL y se mueven a la ciudad más cercana (60 celdas, sobre todo al oeste de Iquitos).
+   - HRSL es una capa mundial: desde la versión 1.4.1 se recorta al Perú en su resolución original (~30 m), para no contar pueblos del otro lado de la frontera (por ejemplo Atalaia do Norte, frente a Amelia, en Yavarí).
+   - Celdas muy densas (>3,000 personas; >1,000 en Loreto, Ucayali y Madre de Dios) a más de 8 km de cualquier ciudad o capital de distrito se tratan como errores de ubicación de HRSL y se mueven a la ciudad (categoría CIUDAD del IGN) más cercana dentro de 45 km (121 celdas, sobre todo al oeste y al norte de Iquitos).
 
 ### Comparación con otros estudios
 
@@ -98,7 +99,7 @@ Los datos que usa la página están en `datos/v/` (columnas nacionales: posicion
 
 ## Cómo citar
 
-open-good-works (2026). *Acceso a salud en Perú: tiempo de viaje a postas y hospitales públicos* (versión 1.4) [Conjunto de datos]. Zenodo. https://doi.org/10.5281/zenodo.24947269
+open-good-works (2026). *Acceso a salud en Perú: tiempo de viaje a postas y hospitales públicos* (versión 1.4.1) [Conjunto de datos]. Zenodo. https://doi.org/10.5281/zenodo.24947269
 
 Los datos de citación están en [`CITATION.cff`](CITATION.cff) (GitHub muestra el botón "Cite this repository"). Cada versión publicada se archiva en Zenodo. El DOI [10.5281/zenodo.24947269](https://doi.org/10.5281/zenodo.24947269) apunta siempre a la versión más reciente.
 
@@ -123,11 +124,11 @@ Los datos derivados (tiempos de viaje) se publican bajo la [ODbL](https://openda
 
 This map estimates travel time from each of Peru's ~135,000 populated places (*centros poblados*) to the nearest **health post**, **health centre**, **hospital** and **referral (level III) hospital**, counting public facilities or public + EsSalud (social security) facilities. It gives times by vehicle or boat and on foot, along with each place's estimated population. The web page is available in Spanish and English (button at the top right, or add `?lang=en` to the link).
 
-**Key results (v1.4, facility data as of 2026-11-30):**
-- 6.1 % of people (~2.0 million) live more than 1 hour from a public primary-care facility by vehicle or boat.
-- 14.6 % (~4.9 million) live more than 2 hours from a public hospital (level II or III).
-- 5.4 % (~1.8 million) live more than 2 hours from a public health centre (I-3 or higher), and 37.1 % (~12.4 million) more than 4 hours from a public referral hospital (III-1 or III-2).
-- Adding EsSalud changes little (6.1 % and 14.4 %), because nearly all its facilities are in towns that already have a public one; it helps most for referral hospitals (33.7 % more than 4 hours).
+**Key results (v1.4.1, facility data as of 2026-11-30):**
+- 6.0 % of people (~2.0 million) live more than 1 hour from a public primary-care facility by vehicle or boat.
+- 14.4 % (~4.8 million) live more than 2 hours from a public hospital (level II or III).
+- 5.2 % (~1.7 million) live more than 2 hours from a public health centre (I-3 or higher), and 37.0 % (~12.3 million) more than 4 hours from a public referral hospital (III-1 or III-2).
+- Adding EsSalud changes little (6.0 % and 14.1 %), because nearly all its facilities are in towns that already have a public one; it helps most for referral hospitals (33.5 % more than 4 hours).
 
 **Method:**
 - **Facilities:** active general facilities from the RENIPRESS registry. Levels (each includes the higher ones): health post = I-1+, health centre = I-3+, hospital = II-1 to III-2, referral hospital = III-1/III-2. Specialised institutes ("E" categories, or names starting with "Instituto") are excluded. Public means MINSA, regional governments and municipalities; the second network adds EsSalud, which serves only its insured members. 330 public and EsSalud facilities with missing or implausible coordinates were relocated to a matching village or to the district capital, and flagged.
@@ -137,11 +138,11 @@ This map estimates travel time from each of Peru's ~135,000 populated places (*c
 - **Walking and boats:** walking follows Tobler's hiking function. Lowland rivers below 400 m are usable by boat at 12 km/h on named rivers and 6 km/h on others.
 - **Travel time:** multi-source Dijkstra. Since v1.3, 13,149 disconnected road fragments in OSM are joined to the main network by a walking link, and vehicle-or-boat time is never longer than walking time.
 - **Confidence flag (`confianza`):** low if more than 5 km from a road or the implied straight-line speed is under 1 km/h (a sign of missing trails); medium if more than 2 km from a road, under 2 km/h, snapped to a road fragment, or the facility location is approximate; otherwise high.
-- **Population:** HRSL v1.5 aggregated to ~1 km and assigned to the nearest place (within 10 km) whose travel time is similar to the cell's own travel time, so city population is not counted in a remote hillside hamlet next to town. Each province is scaled to its census-based total, and implausible isolated dense cells (an HRSL artifact west of Iquitos) are moved to the nearest town.
+- **Population:** HRSL v1.5 aggregated to ~1 km and assigned to the nearest place (within 10 km) whose travel time is similar to the cell's own travel time, so city population is not counted in a remote hillside hamlet next to town. Each province is scaled to its census-based total, and implausible isolated dense cells (an HRSL artifact west and north of Iquitos) are moved to the nearest city. Since v1.4.1, HRSL is clipped to Peru at its native ~30 m resolution so border towns in Brazil and Colombia are not counted.
 
 **Benchmark and validation:** Carrasco-Escobar et al. (2020) report a median of 39 minutes to primary care per populated place; this map gives 56. Calibration trips, the full comparison and a sensitivity analysis are in [VALIDACION.md](VALIDACION.md).
 
-**Citation:** open-good-works (2026). *Acceso a salud en Perú: tiempo de viaje a postas y hospitales públicos* (version 1.4) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.24947269. The DOI always resolves to the latest version; details in [`CITATION.cff`](CITATION.cff).
+**Citation:** open-good-works (2026). *Acceso a salud en Perú: tiempo de viaje a postas y hospitales públicos* (version 1.4.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.24947269. The DOI always resolves to the latest version; details in [`CITATION.cff`](CITATION.cff).
 
 **Limits:**
 - These are model estimates, not measurements.

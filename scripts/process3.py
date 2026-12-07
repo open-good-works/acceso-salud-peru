@@ -15,7 +15,10 @@ def norm(t):
 STRIP=re.compile(r'^(PUESTO DE SALUD|PUESTO SALUD|CENTRO DE SALUD|CENTRO SALUD|P S|C S|PS|CS|HOSPITAL|POSTA MEDICA|POSTA|ESTABLECIMIENTO DE SALUD|E S)\s+|\b(I|II|III) [1-4E]\b|\bI[1-4]\b')
 def nk(t):
     t=unicodedata.normalize('NFD',(t or '').upper().strip()); t=t.replace('\u0301','').replace('\u0308','').replace('\u0300','')
-    return unicodedata.normalize('NFC',t)
+    t=unicodedata.normalize('NFC',t)
+    # clean place names: footnote marks ("PUTUMAYO 1/"), line breaks, stray characters and a typo in the IGN layer
+    t=re.sub(r'\s*\d+/\s*$','',t).replace('`','').replace('RECOD0','RECODO')
+    return re.sub(r'\s+',' ',t).strip()
 def core(n):
     n=norm(n)
     for _ in range(3): n=STRIP.sub('',n).strip()
