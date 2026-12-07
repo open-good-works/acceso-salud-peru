@@ -1,12 +1,33 @@
 {
   "title": "Acceso a salud en Perú: tiempo de viaje a postas y hospitales públicos",
   "upload_type": "dataset",
-  "creators": [{"name": "open-good-works"}],
+  "license": "odbl-1.0",
+  "creators": [
+    {
+      "name": "open-good-works"
+    }
+  ],
   "description": "<p>Estimated travel time from each of Peru's ~135,000 populated places (centros poblados) to the nearest public primary-care facility and public hospital, by vehicle or boat and on foot, with estimated population and a per-place confidence flag. Interactive map: <a href=\"https://open-good-works.github.io/acceso-salud-peru/\">open-good-works.github.io/acceso-salud-peru</a>.</p><p>Tiempo de viaje estimado desde cada centro poblado del Perú hasta la posta pública y el hospital público más cercanos, en vehículo o bote y a pie, con población estimada y un nivel de confianza por lugar.</p><p>Sources: RENIPRESS (SUSALUD), IGN populated places, OpenStreetMap via Overture Maps, Meta/CIESIN HRSL, Mapzen Terrain Tiles. Derived travel-time data under ODbL-1.0; code under MIT. Method, data dictionary and validation are in README.md and VALIDACION.md.</p>",
-  "keywords": ["Peru", "health access", "travel time", "accessibility", "primary care", "RENIPRESS", "OpenStreetMap"],
+  "keywords": [
+    "Peru",
+    "health access",
+    "travel time",
+    "accessibility",
+    "primary care",
+    "RENIPRESS",
+    "OpenStreetMap"
+  ],
   "language": "spa",
   "related_identifiers": [
-    {"identifier": "https://open-good-works.github.io/acceso-salud-peru/", "relation": "isDocumentedBy", "resource_type": "other"},
-    {"identifier": "10.3389/fpubh.2020.00498", "relation": "references", "resource_type": "publication-article"}
+    {
+      "identifier": "https://open-good-works.github.io/acceso-salud-peru/",
+      "relation": "isDocumentedBy",
+      "resource_type": "other"
+    },
+    {
+      "identifier": "10.3389/fpubh.2020.00498",
+      "relation": "references",
+      "resource_type": "publication-article"
+    }
   ]
 }
