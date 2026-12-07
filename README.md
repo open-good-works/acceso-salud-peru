@@ -4,7 +4,7 @@
 
 **Mapa:** https://open-good-works.github.io/acceso-salud-peru/
 
-Tiempo de viaje estimado desde cada uno de los ~135,000 centros poblados del Perú hasta la **posta pública** y el **hospital público** más cercanos, en vehículo o bote y a pie, con la población estimada de cada lugar.
+Tiempo de viaje estimado desde cada uno de los ~135,000 centros poblados del Perú hasta la **posta**, el **centro de salud**, el **hospital** y el **hospital de alta complejidad** más cercanos (públicos, o públicos + EsSalud), en vehículo o bote y a pie, con la población estimada de cada lugar. La página está en español e inglés.
 
 *English summary below ([jump](#english)).*
 
@@ -17,19 +17,21 @@ Tiempo de viaje estimado desde cada uno de los ~135,000 centros poblados del Per
 | Investigadores | Descargas completas (CSV, GeoJSON), diccionario de datos, código y método reproducible (`scripts/`). |
 | Estudiantes y público | "Cómo leer este mapa" en la página, en lenguaje simple. |
 
-## Resultados principales (versión 1.3, datos de establecimientos al 30/11/2026)
+## Resultados principales (versión 1.4, datos de establecimientos al 30/11/2026)
 
 - **6.1 %** de la población (~2.0 millones de personas) vive a más de **1 hora** de una posta pública, en vehículo o bote.
 - **14.6 %** (~4.9 millones) vive a más de **2 horas** de un hospital público (categoría II o III).
+- **5.4 %** (~1.8 millones) vive a más de **2 horas** de un centro de salud público (I-3 o más).
+- **37.1 %** (~12.4 millones) vive a más de **4 horas** de un hospital público de alta complejidad (III-1 o III-2).
+- Sumar **EsSalud** cambia poco: 6.1 % sigue a más de 1 hora de una posta y 14.4 % a más de 2 horas de un hospital, porque casi todos sus establecimientos están en ciudades que ya tienen uno público. Donde más ayuda es en alta complejidad (33.7 % a más de 4 horas).
 - Por centro poblado, la mediana es 56 minutos a una posta y 2 h 54 min a un hospital público; como la mayoría de la población vive en ciudades, la mediana por persona es de 4 y 12 minutos.
 
 ## Método
 
 1. **Establecimientos** (RENIPRESS, SUSALUD): solo estado ACTIVO.
-   - *Posta pública*: MINSA, gobiernos regionales o municipalidades, categoría I-1 en adelante, con o sin internamiento.
-   - *Hospital público*: las mismas instituciones, categorías II-1, II-2, III-1 y III-2 (sin institutos especializados "E").
-   - EsSalud, sanidades de FF.AA. y policía, INPE y privados se muestran en el mapa pero no se usan como destino, porque no atienden a toda la población.
-   - 296 establecimientos públicos sin coordenadas, o con coordenadas a más de 15 km de cualquier centro poblado de su propio distrito, se reubicaron: en el centro poblado del mismo nombre de su distrito (106) o, si no hay, en la capital del distrito (190). Se marcan en los datos (`ubicacion`). 11 no se pudieron ubicar.
+   - Cuatro **niveles** (categorías del Ministerio de Salud; cada nivel incluye los superiores): *posta* = I-1 en adelante; *centro de salud* = I-3 en adelante; *hospital* = II-1, II-2, III-1 y III-2; *alta complejidad* = III-1 y III-2. Solo establecimientos generales (con o sin internamiento); no cuentan las categorías "E" ni los institutos especializados (nombre que empieza con "Instituto"), aunque estén registrados como III-2 (desde la versión 1.4).
+   - Dos **redes**: *pública* = MINSA, gobiernos regionales y municipalidades, que atienden a toda la población (incluido el SIS); *pública + EsSalud* suma el Seguro Social, que atiende solo a sus asegurados. Sanidades de FF.AA. y policía, INPE y privados se muestran en el mapa pero no se usan como destino.
+   - 330 establecimientos públicos y de EsSalud sin coordenadas, o con coordenadas a más de 15 km de cualquier centro poblado de su propio distrito, se reubicaron: en el centro poblado del mismo nombre de su distrito (118) o, si no hay, en la capital del distrito (212). Se marcan en los datos (`ubicacion`). 13 no se pudieron ubicar.
 2. **Centros poblados** (IGN, 136,587 puntos): se quitan 1,733 duplicados (mismo nombre a menos de 500 m, o puntos sin nombre a menos de 50 m).
 3. **Red de transporte**: caminos y ríos de OpenStreetMap a través de Overture Maps.
    - Velocidad en vehículo (km/h, asfaltado / sin asfaltar / sin dato): autopista 90/50/90, troncal 70/40/65, primaria 60/35/55, secundaria 50/30/40, terciaria 40/25/30, vecinal 30/20/25, residencial 25/20/25, servicio 20/15/20, trocha 20/15/15.
@@ -77,6 +79,11 @@ Carrasco-Escobar y col. (2020, *Frontiers in Public Health*) estimaron una media
 | `km_a_camino` | Distancia al camino más cercano (km) |
 | `ruta_bote_posta`, `ruta_bote_hospital` | 1 si la ruta más rápida usa bote |
 | `confianza` | alta, media o baja (ver Método, punto 4) |
+| `min_centro_salud_vehiculo_bote`, `centro_salud_cercano_vehiculo_renipress`, `min_centro_salud_a_pie`, `centro_salud_cercano_a_pie_renipress` | Lo mismo para el centro de salud público más cercano (I-3 o más) |
+| `min_hospital_alta_complejidad_…` | Lo mismo para el hospital público de alta complejidad (III) más cercano |
+| `…_con_essalud_…` | Columnas `posta`, `centro_salud`, `hospital` y `hospital_alta_complejidad` contando también los establecimientos de EsSalud |
+
+Los datos que usa la página están en `datos/v/` (columnas nacionales: posiciones, población y un archivo por cada tiempo), `datos/d/` (detalle por departamento) y `datos/c/` (establecimientos). La página carga solo lo que necesita para la vista elegida, unos 1 MB comprimido al abrir en lugar de 4 MB.
 
 `datos/descargas/establecimientos_salud.csv`: `codigo_renipress`, `nombre`, `tipo_en_mapa` (posta_publica, hospital_publico u otro), `categoria`, `institucion`, `clasificacion`, `distrito`, `provincia`, `departamento`, `lat`, `lon`, `ubicacion` (registro, aprox_nombre_centro_poblado o aprox_capital_distrito), `telefono`, `horario`.
 
@@ -91,7 +98,7 @@ Carrasco-Escobar y col. (2020, *Frontiers in Public Health*) estimaron una media
 
 ## Cómo citar
 
-open-good-works (2026). *Acceso a salud en Perú: tiempo de viaje a postas y hospitales públicos* (versión 1.3.1) [Conjunto de datos]. Zenodo. https://doi.org/10.5281/zenodo.24947269
+open-good-works (2026). *Acceso a salud en Perú: tiempo de viaje a postas y hospitales públicos* (versión 1.4) [Conjunto de datos]. Zenodo. https://doi.org/10.5281/zenodo.24947269
 
 Los datos de citación están en [`CITATION.cff`](CITATION.cff) (GitHub muestra el botón "Cite this repository"). Cada versión publicada se archiva en Zenodo. El DOI [10.5281/zenodo.24947269](https://doi.org/10.5281/zenodo.24947269) apunta siempre a la versión más reciente.
 
@@ -114,14 +121,16 @@ Los datos derivados (tiempos de viaje) se publican bajo la [ODbL](https://openda
 
 **Map:** https://open-good-works.github.io/acceso-salud-peru/
 
-This map estimates travel time from each of Peru's ~135,000 populated places (*centros poblados*) to the nearest **public primary-care facility** and the nearest **public hospital**. It gives times by vehicle or boat and on foot, along with each place's estimated population.
+This map estimates travel time from each of Peru's ~135,000 populated places (*centros poblados*) to the nearest **health post**, **health centre**, **hospital** and **referral (level III) hospital**, counting public facilities or public + EsSalud (social security) facilities. It gives times by vehicle or boat and on foot, along with each place's estimated population. The web page is available in Spanish and English (button at the top right, or add `?lang=en` to the link).
 
-**Key results (v1.3, facility data as of 2026-11-30):**
+**Key results (v1.4, facility data as of 2026-11-30):**
 - 6.1 % of people (~2.0 million) live more than 1 hour from a public primary-care facility by vehicle or boat.
 - 14.6 % (~4.9 million) live more than 2 hours from a public hospital (level II or III).
+- 5.4 % (~1.8 million) live more than 2 hours from a public health centre (I-3 or higher), and 37.1 % (~12.4 million) more than 4 hours from a public referral hospital (III-1 or III-2).
+- Adding EsSalud changes little (6.1 % and 14.4 %), because nearly all its facilities are in towns that already have a public one; it helps most for referral hospitals (33.7 % more than 4 hours).
 
 **Method:**
-- **Facilities:** active facilities from the RENIPRESS registry. Public means MINSA, regional governments and municipalities. Hospitals are levels II-1 to III-2. 296 public facilities with missing or implausible coordinates were relocated to a matching village or to the district capital, and flagged.
+- **Facilities:** active general facilities from the RENIPRESS registry. Levels (each includes the higher ones): health post = I-1+, health centre = I-3+, hospital = II-1 to III-2, referral hospital = III-1/III-2. Specialised institutes ("E" categories, or names starting with "Instituto") are excluded. Public means MINSA, regional governments and municipalities; the second network adds EsSalud, which serves only its insured members. 330 public and EsSalud facilities with missing or implausible coordinates were relocated to a matching village or to the district capital, and flagged.
 - **Places:** 136,587 IGN populated places, with 1,733 duplicates removed.
 - **Network:** roads and rivers from OpenStreetMap via Overture Maps. Speeds depend on road class and surface, and slow down with terrain slope, with factor 1/(1 + 2·slope).
 - **Calibration:** checked against 12 intercity trips (mean error ~10 %).
@@ -132,7 +141,7 @@ This map estimates travel time from each of Peru's ~135,000 populated places (*c
 
 **Benchmark and validation:** Carrasco-Escobar et al. (2020) report a median of 39 minutes to primary care per populated place; this map gives 56. Calibration trips, the full comparison and a sensitivity analysis are in [VALIDACION.md](VALIDACION.md).
 
-**Citation:** open-good-works (2026). *Acceso a salud en Perú: tiempo de viaje a postas y hospitales públicos* (version 1.3.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.24947269. The DOI always resolves to the latest version; details in [`CITATION.cff`](CITATION.cff).
+**Citation:** open-good-works (2026). *Acceso a salud en Perú: tiempo de viaje a postas y hospitales públicos* (version 1.4) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.24947269. The DOI always resolves to the latest version; details in [`CITATION.cff`](CITATION.cff).
 
 **Limits:**
 - These are model estimates, not measurements.
@@ -142,6 +151,6 @@ This map estimates travel time from each of Peru's ~135,000 populated places (*c
 
 **Updates:** a GitHub Actions workflow re-runs the pipeline monthly. Manual refresh: upload a new `RENIPRESS.csv` to `entradas/` and the workflow republishes automatically.
 
-**Data dictionary:** see the Spanish table above. Field names are in Spanish (`min_*` = minutes, `km_*` = kilometres).
+**Data dictionary:** see the Spanish table above. Field names are in Spanish (`min_*` = minutes, `km_*` = kilometres, `centro_salud` = health centre, `alta_complejidad` = referral level III, `con_essalud` = public + EsSalud).
 
 **License:** the derived data is under ODbL and the code under MIT.

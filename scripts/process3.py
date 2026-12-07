@@ -61,11 +61,13 @@ for x in rows:
     cat=x['CATEGORIA']; tipo=x['TIPO_ESTABLECIMIENTO']
     pub = x['INSTITUCION'] in PUB
     general = tipo in('ESTABLECIMIENTO DE SALUD SIN INTERNAMIENTO','ESTABLECIMIENTO DE SALUD CON INTERNAMIENTO')
+    # specialised institutes (cancer, eye, mental health, children's...) are often registered as III-2, not III-E: not general care
+    if re.match(r'(INSTITUTO|IRO\b)',x['NOMBRE'].strip().upper()): general=False
     lvl = 2 if cat in('II-1','II-2','III-1','III-2') else (1 if cat.startswith('I-') else 0)
     try: lat,lon=float(x['NORTE']),float(x['ESTE']); ok=inpe(lat,lon)
     except: ok=False
     fx=0
-    if pub and general and lvl>=1:
+    if (pub or x['INSTITUCION']=='ESSALUD') and general and lvl>=1:   # relocate public and EsSalud care facilities with bad coordinates
         far=True
         if ok:
             ks=bydist.get(x['UBIGEO'].zfill(6),[])

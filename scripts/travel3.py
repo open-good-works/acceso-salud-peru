@@ -88,7 +88,7 @@ ra=RG['a']+NN; rb=RG['b']+NN; rt=RG['km']/np.where(RG['named'],12.0,6.0)*60
 rd,ri=tree.query(unit(rxy[:,1],rxy[:,0])); rkm=ch2km(rd); link=rkm<1.0
 la_=np.arange(NR)[link]+NN; lb_=ri[link]; lt_=offroad_min(rxy[link,1],rxy[link,0],rkm[link])+10
 allxy=np.r_[nodexy,rxy]; tree2=cKDTree(unit(allxy[:,1],allxy[:,0]))
-C=json.load(open(SITE+'/clinics.json'))['C']; V=json.load(open(SITE+'/ccpp.json'))
+CJ=json.load(open(SITE+'/clinics.json')); C=CJ['C']; V=json.load(open(SITE+'/ccpp.json'))
 clat=np.array(C['lat'])/1e4; clon=np.array(C['lon'])/1e4; f=np.array(C['f'])
 lvl=f>>2; pub=(f&2)>0; gen=(f&1)>0
 prim=np.where(pub&gen&(lvl>=1))[0]; hosp=np.where(pub&gen&(lvl==2))[0]
@@ -125,7 +125,27 @@ for nm,ref in (('p',prim),('h',hosp)):
     # walking is always an option, so "vehicle or boat" is never slower than walking
     (tc,cc),(tw_,cw)=out[nm+'car'],out[nm+'walk']; w_=tw_<tc
     out[nm+'car']=(np.where(w_,tw_,tc),np.where(w_,cw,cc)); print(nm,'car replaced by walk',w_.sum())
+# ---------- service levels and EsSalud (v1.4): same model, other destination sets, villages only
+# levels: p = I-1 or higher (posta), c = I-3 or higher (centro de salud), h = II-1..III-2 (hospital), x = III-1/III-2 (alta complejidad)
+# networks: '' = public (MINSA, regional governments, municipalities); 'e' = public + EsSalud
+RANK={'I-1':1,'I-2':2,'I-3':3,'I-4':4,'II-1':5,'II-2':6,'III-1':7,'III-2':8}
+crank=np.array([RANK.get(CJ['tab']['cat'][x],0) for x in C['c']])
+ess=np.array([CJ['tab']['inst'][x]=='ESSALUD' for x in C['i']])
+LV={'p':1,'c':3,'h':5,'x':7}
+for L,lo in LV.items():
+    for N,net in (('',pub),('e',pub|ess)):
+        nm=L+N
+        if nm in ('p','h'): continue   # already done above (with population cells)
+        ref=np.where(net&gen&(crank>=lo))[0]
+        (tc,cc),=run(ref,tdrive,True); (tw_,cw),=run(ref,twalk,False); w_=tw_<tc
+        out[nm+'car']=(np.where(w_,tw_,tc),np.where(w_,cw,cc)); out[nm+'walk']=(tw_,cw)
+        print(nm,len(ref),'car median',np.median(out[nm+'car'][0]).round(1),'>120',(out[nm+'car'][0]>120).mean().round(3))
 cap=lambda arr:[int(min(round(x),65000)) for x in arr]
+for L in LV:
+    for N in ('','e'):
+        if L+N in ('p','h'): continue
+        for mk,md in (('c','car'),('w','walk')):
+            V['t'+L+N+mk]=cap(out[L+N+md][0]); V['c'+L+N+mk]=[int(x) for x in out[L+N+md][1]]
 V['tpc']=cap(out['pcar'][0]);V['cpc']=[int(x) for x in out['pcar'][1]];V['tpw']=cap(out['pwalk'][0]);V['cpw']=[int(x) for x in out['pwalk'][1]]
 V['thc']=cap(out['hcar'][0]);V['chc']=[int(x) for x in out['hcar'][1]];V['thw']=cap(out['hwalk'][0]);V['chw']=[int(x) for x in out['hwalk'][1]]
 V['off']=[int(round(x*10)) for x in wv]
