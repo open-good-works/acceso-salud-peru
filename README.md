@@ -1,6 +1,6 @@
 # Acceso a salud en Perú
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24947270.svg)](https://doi.org/10.5281/zenodo.24947270)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24947269.svg)](https://doi.org/10.5281/zenodo.24947269)
 
 **Mapa:** https://open-good-works.github.io/acceso-salud-peru/
 
@@ -91,9 +91,9 @@ Carrasco-Escobar y col. (2020, *Frontiers in Public Health*) estimaron una media
 
 ## Cómo citar
 
-open-good-works (2026). *Acceso a salud en Perú: tiempo de viaje a postas y hospitales públicos* (versión 1.3.1) [Conjunto de datos]. Zenodo. https://doi.org/10.5281/zenodo.24947270
+open-good-works (2026). *Acceso a salud en Perú: tiempo de viaje a postas y hospitales públicos* (versión 1.3.1) [Conjunto de datos]. Zenodo. https://doi.org/10.5281/zenodo.24947269
 
-Los datos de citación están en [`CITATION.cff`](CITATION.cff) (GitHub muestra el botón "Cite this repository"). Cada versión publicada se archiva en Zenodo. El DOI [10.5281/zenodo.24947270](https://doi.org/10.5281/zenodo.24947270) apunta siempre a la versión más reciente.
+Los datos de citación están en [`CITATION.cff`](CITATION.cff) (GitHub muestra el botón "Cite this repository"). Cada versión publicada se archiva en Zenodo. El DOI [10.5281/zenodo.24947269](https://doi.org/10.5281/zenodo.24947269) apunta siempre a la versión más reciente.
 
 ## Fuentes y licencias
 
@@ -132,7 +132,7 @@ This map estimates travel time from each of Peru's ~135,000 populated places (*c
 
 **Benchmark and validation:** Carrasco-Escobar et al. (2020) report a median of 39 minutes to primary care per populated place; this map gives 56. Calibration trips, the full comparison and a sensitivity analysis are in [VALIDACION.md](VALIDACION.md).
 
-**Citation:** open-good-works (2026). *Acceso a salud en Perú: tiempo de viaje a postas y hospitales públicos* (version 1.3.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.24947270. The DOI always resolves to the latest version; details in [`CITATION.cff`](CITATION.cff).
+**Citation:** open-good-works (2026). *Acceso a salud en Perú: tiempo de viaje a postas y hospitales públicos* (version 1.3.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.24947269. The DOI always resolves to the latest version; details in [`CITATION.cff`](CITATION.cff).
 
 **Limits:**
 - These are model estimates, not measurements.
