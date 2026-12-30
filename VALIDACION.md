@@ -1,6 +1,6 @@
 # Validación / Validation
 
-Versión 1.5 (establecimientos RENIPRESS al 30/11/2026). *English summary at the end.*
+Versión 1.5.1 (establecimientos RENIPRESS al 30/11/2026). *English summary at the end.*
 
 Este mapa es un modelo. Esta página reúne todo lo que se ha comprobado sobre sus resultados, y lo que todavía no, para que cada usuario decida cuánto confiar en él.
 
@@ -11,8 +11,8 @@ Este mapa es un modelo. Esta página reúne todo lo que se ha comprobado sobre s
 | **146 viajes reportados** por oficinas de salud y estudios (sección 1b) | Viajes en vehículo de 1 h o más: 88 % dentro de un factor de 1.5 (81 % en la 1.4.1). Viajes cortos, a pie y en bote: bastante peor |
 | 12 viajes entre ciudades | Error típico ~7 % (9 % en la 1.4.1); el modelo queda en promedio 4 % por debajo |
 | Comparación con Carrasco-Escobar y col. (2020) | Mismo orden de magnitud; este mapa da tiempos más altos a postas (43 vs 39 min) y a hospitales (163 vs 152 min) |
-| Sensibilidad al factor de pendiente (K = 1 a 3) | Personas a más de 1 h de una posta: 1.35 a 1.70 millones (4.1 a 5.1 %) |
-| Cálculo por celda de población en vez de por centro poblado | 5.3 % a más de 1 h (frente a 4.6 %) |
+| Sensibilidad al factor de pendiente (K = 1 a 3) | Personas a más de 1 h de una posta: 1.32 a 1.65 millones (4.0 a 5.0 %) |
+| Cálculo por celda de población en vez de por centro poblado | 5.3 % a más de 1 h (frente a 4.5 %) |
 | Centros poblados con confianza baja | 3,758 de 134,854 (unas 123,000 personas) |
 | Comparación con el mapa mundial del Malaria Atlas Project (Weiss y col., 2020) | **Pendiente** |
 
@@ -96,9 +96,9 @@ El factor K que reduce la velocidad en pendiente es el supuesto más influyente.
 
 | K | Mediana por centro poblado a posta | Personas a más de 1 h de una posta | Personas a más de 2 h de un hospital |
 |---|---|---|---|
-| 1.0 | 40 min | 1.35 millones (4.1 %) | 4.17 millones (12.6 %) |
-| **2.0 (usado)** | **43 min** | **1.54 millones (4.6 %)** | **4.67 millones (14.1 %)** |
-| 3.0 | 46 min | 1.70 millones (5.1 %) | 5.06 millones (15.3 %) |
+| 1.0 | 40 min | 1.32 millones (4.0 %) | 4.04 millones (12.1 %) |
+| **2.0 (usado)** | **43 min** | **1.50 millones (4.5 %)** | **4.51 millones (13.6 %)** |
+| 3.0 | 46 min | 1.65 millones (5.0 %) | 4.89 millones (14.7 %) |
 
 Las cifras nacionales cambian poco; el orden de las zonas más alejadas casi no cambia.
 
@@ -128,7 +128,7 @@ Las cifras nacionales cambian poco; el orden de las zonas más alejadas casi no 
 - **Intercity trips:** 12 trips, ~7 % typical error (not used for the v1.5 adjustments).
 - **What changed the results:** villages now join the nearest point of a road rather than the nearest junction (51,503 places affected). Added roads (~14,400 km) bring 1,117 places more than 15 min closer but barely move national figures.
 - **Benchmark:** versus Carrasco-Escobar et al. (2020), median time to primary care is 43 vs 39 min and to hospital 163 vs 152 min (v1.5). Differences come from a denser 2025 IGN village layer, 2026 facility registry, OSM roads vs the MTC network, and a network model vs a raster friction surface (section 2).
-- **Sensitivity:** varying the slope factor K from 1 to 3 moves people >1 h from a public primary-care facility between 1.35 and 1.70 million (4.1 to 5.1 %). Computing times per ~1 km population cell instead of per village gives 5.3 % (4.6 % per village).
+- **Sensitivity:** varying the slope factor K from 1 to 3 moves people >1 h from a public primary-care facility between 1.32 and 1.65 million (4.0 to 5.0 %). Computing times per ~1 km population cell instead of per village gives 5.3 % (4.5 % per village).
 - **Population fix (v1.4.1):** HRSL is now clipped to Peru at its native ~30 m resolution, so Brazilian and Colombian border towns (Atalaia do Norte, Benjamin Constant, Tabatinga/Leticia) are no longer counted in Peruvian villages such as Amelia (was ~17,700 people). A known HRSL artifact west and north of Iquitos (~488,000 people) is now reassigned to the nearest city instead of the nearest district capital.
 - **Internal checks (v1.3):** 13,149 disconnected OSM road fragments joined to the main network; villages with implied straight-line speed under 1 km/h reduced from 2,116 to 1,589; vehicle time capped at walking time; population cells now go to a nearby village with similar access (this removed Lima's eastern edge from the top of the remote-village ranking); per-village confidence flag (98,409 high, 29,741 medium, 6,704 low). 57 of the top 60 villages in the priority ranking have medium or low confidence, so the ranking is a list of places to verify.
 - **Not yet done:** GPS-measured rural trips, and comparison with the Malaria Atlas Project global travel-time map.
