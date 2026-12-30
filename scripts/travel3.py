@@ -5,7 +5,7 @@ from scipy.sparse.csgraph import dijkstra
 from scipy.spatial import cKDTree
 from common import *
 SITE=sys.argv[1]; MODE=sys.argv[2] if len(sys.argv)>2 else 'run'
-K=float(os.environ.get('K','2.0')); SCALE=float(os.environ.get('SCALE','1.0'))
+K=float(os.environ.get('K','2.0')); MINOR=float(os.environ.get('MINOR','0.75')); SCALE=float(os.environ.get('SCALE','1.0'))
 t0=time.time(); R=6371.0088
 # ---------- terrain
 M=np.load(os.path.join(CACHE,'elev_z10.npy')).astype(np.float32); Z,x0,y0=np.load(os.path.join(CACHE,'elev_z10_meta.npy')); n2=2**Z
@@ -38,6 +38,8 @@ for i in range(n):
     c=cls[i]
     if c in SP:
         a_,b_,u_=SP[c]; s=surf[i]; v[i]=a_ if s in PAVED else b_ if s in UNP else u_; isroad[i]=True
+        # v1.5: unpaved roads, and minor roads of unknown surface, are slower than the class suggests (see VALIDACION.md)
+        if s in UNP or (s not in PAVED and c not in ('motorway','trunk','primary')): v[i]*=MINOR
 con=T.column('connectors').combine_chunks()
 off=con.offsets.to_numpy(); ids=pc.struct_field(con.values,'connector_id').to_numpy(zero_copy_only=False); at=pc.struct_field(con.values,'at').to_numpy(zero_copy_only=False)
 uid,nid=np.unique(ids,return_inverse=True); NN=len(uid)
@@ -46,6 +48,41 @@ k=np.arange(len(ids)-1); ok=segid[k]==segid[k+1]
 a=nid[k[ok]]; b=nid[k[ok]+1]; s=segid[k[ok]]; km=np.abs(at[k[ok]+1]-at[k[ok]])*L[s]
 xy=shapely.get_coordinates(shapely.line_interpolate_point(geoms[segid],at,normalized=True))
 nodexy=np.zeros((NN,2)); nodexy[nid]=xy
+# v1.5: long stretches between junctions are cut into pieces of at most STEP km, so that a village beside a road joins it at the
+# nearest point of the road and not at the next junction (which could be kilometres away).
+STEP=float(os.environ.get('STEP','0.25'))
+if STEP>0:
+    sg=s; f0=at[k[ok]]; f1=at[k[ok]+1]; m_=np.maximum(np.ceil(km/STEP).astype(int),1); big_=m_>1; q=np.where(big_)[0]; mq=m_[q]
+    e_=np.repeat(q,mq); st=np.r_[0,np.cumsum(mq)[:-1]]; j_=np.arange(mq.sum())-np.repeat(st,mq); M_=np.repeat(mq,mq)
+    inner=j_<M_-1   # the new node at the end of each piece except the last one
+    newid=np.full(len(e_),-1); newid[inner]=NN+np.arange(inner.sum())
+    fr=f0[e_]+(f1[e_]-f0[e_])*(j_+1)/M_
+    nxy=shapely.get_coordinates(shapely.line_interpolate_point(geoms[sg[e_[inner]]],fr[inner],normalized=True))
+    ea=np.where(j_==0,a[e_],np.r_[-1,newid[:-1]]); eb=np.where(j_==M_-1,b[e_],newid)
+    a=np.r_[a[~big_],ea]; b=np.r_[b[~big_],eb]; s=np.r_[sg[~big_],sg[e_]]; km=np.r_[km[~big_],km[e_]/M_]
+    nodexy=np.r_[nodexy,nxy]; NN=len(nodexy)
+# v1.5: roads detected by Microsoft in aerial images that OpenStreetMap does not have (see ms_roads.py)
+MSF=os.path.join(ENTRADAS,'CAMINOS_MS.parquet')
+if os.path.exists(MSF) and os.environ.get('MS','1')=='1':
+    mg=shapely.from_wkb(pq.read_table(MSF).column(0).to_numpy(zero_copy_only=False)); wgs=lambda q:np.c_[q[:,0]*np.pi/180*R*np.cos(np.radians(-9.5)),q[:,1]*np.pi/180*R]
+    c_=shapely.get_coordinates(mg); dk_=lambda p,q:np.hypot((p[:,0]-q[:,0])*np.cos(np.radians(p[:,1])),p[:,1]-q[:,1])*np.pi/180*R
+    # drop what has been added to OpenStreetMap since (middle of the line within 40 m of a mapped node or short piece)
+    old=cKDTree(wgs(nodexy)); md=shapely.get_coordinates(shapely.line_interpolate_point(mg,.5,normalized=True))
+    near_=shapely.STRtree(geoms).query_nearest(shapely.points(md),max_distance=40/111000,all_matches=False)[0]; kp=np.ones(len(mg),bool); kp[near_]=False; mg=mg[kp]
+    Lm=shapely.length(mg); pc_=np.maximum(np.ceil(Lm*111/0.25).astype(int),1); st=np.r_[0,np.cumsum(pc_+1)[:-1]]; tot=(pc_+1).sum()
+    li=np.repeat(np.arange(len(mg)),pc_+1); jj=np.arange(tot)-st[li]; pxy=shapely.get_coordinates(shapely.line_interpolate_point(mg[li],jj/pc_[li],normalized=True))
+    f_=np.where(jj<pc_[li])[0]; lk=np.zeros(len(mg)); cc,ci_=shapely.get_coordinates(mg,return_index=True); sm=ci_[1:]==ci_[:-1]; lk=np.bincount(ci_[:-1],weights=dk_(cc[:-1],cc[1:])*sm,minlength=len(mg))
+    ma,mb,mk=f_+NN,f_+1+NN,(lk/pc_)[li[f_]]
+    ends=np.where((jj==0)|(jj==pc_[li]))[0]; tp=cKDTree(wgs(pxy)); q_=cKDTree(wgs(pxy[ends])).query_pairs(0.03,output_type='ndarray')   # ends of detected roads that touch
+    la1,lb1=ends[q_[:,0]]+NN,ends[q_[:,1]]+NN
+    de,ie=old.query(wgs(pxy),distance_upper_bound=0.15); isend=np.zeros(tot,bool); isend[ends]=True; lnk=np.where(np.isfinite(de)&(isend|(de<0.06)))[0]   # joins to mapped roads
+    la1=np.r_[la1,lnk+NN]; lb1=np.r_[lb1,ie[lnk]]; nodexy=np.r_[nodexy,pxy]; NN=len(nodexy)
+    RV=pq.read_table(os.path.join(CACHE,'peru_rivers.parquet'),columns=['class','geometry']); rv=shapely.from_wkb(RV.column('geometry').to_numpy(zero_copy_only=False))[np.array(RV.column('class').to_pylist())=='river']
+    ls_=shapely.linestrings(np.stack([nodexy[la1],nodexy[lb1]],1)); bad=np.zeros(len(ls_),bool); bad[np.unique(shapely.STRtree(rv).query(ls_,predicate='intersects')[0])]=True   # never join across a river
+    la1,lb1=la1[~bad],lb1[~bad]
+    v=np.r_[v,20*MINOR,10]; isroad=np.r_[isroad,True,True]
+    a=np.r_[a,ma,la1]; b=np.r_[b,mb,lb1]; km=np.r_[km,mk,dk_(nodexy[la1],nodexy[lb1])*1.3]; s=np.r_[s,np.full(len(ma),len(v)-2),np.full(len(la1),len(v)-1)]
+    print('detected roads added',len(mg),'km',lk.sum().round(),'joins',len(la1),'river joins avoided',bad.sum())
 mid=(nodexy[a]+nodexy[b])/2; g=grad(mid[:,0],mid[:,1])
 vcar=v[s]*SCALE/(1+K*g)
 tdrive=np.where(isroad[s],km/np.maximum(vcar,1e-3)*60,km/tobler(np.minimum(g,0.30))*60)
@@ -84,10 +121,27 @@ if MODE=='calib':
     print('K',K,'SCALE',SCALE,'mean log ratio',np.mean(errs).round(3),'rmse',np.sqrt(np.mean(np.square(errs))).round(3)); sys.exit()
 # ---------- rivers
 RG=np.load(os.path.join(CACHE,'rivers_graph.npz')); rxy=RG['xy']; NR=len(rxy)
-ra=RG['a']+NN; rb=RG['b']+NN; rt=RG['km']/np.where(RG['named'],12.0,6.0)*60
+ra=RG['a']+NN; rb=RG['b']+NN; rt=RG['km']/np.where(RG['named'],16.0,8.0)*60
 rd,ri=tree.query(unit(rxy[:,1],rxy[:,0])); rkm=ch2km(rd); link=rkm<1.0
 la_=np.arange(NR)[link]+NN; lb_=ri[link]; lt_=offroad_min(rxy[link,1],rxy[link,0],rkm[link])+10
 allxy=np.r_[nodexy,rxy]; tree2=cKDTree(unit(allxy[:,1],allxy[:,0]))
+if MODE=='viajes':
+    # compares the model with travel times reported by health offices and published studies (entradas/viajes_reportados.csv)
+    import csv
+    W=list(csv.DictReader(open(sys.argv[3],encoding='utf-8'))); out_=csv.writer(open(sys.argv[4],'w',newline='',encoding='utf-8'))
+    out_.writerow(list(W[0])+['minutos_modelo'])
+    for md in ('vehiculo','a_pie','bote'):
+        w_=[x for x in W if (x['modo'] if x['modo']!='lancha_rapida' else 'bote')==md]
+        if not w_: continue
+        bt=md=='bote'; te=twalk if md=='a_pie' else tdrive; N_=NN+NR if bt else NN; tr=tree2 if bt else tree
+        ea,eb,et=(np.r_[a,ra,la_],np.r_[b,rb,lb_],np.r_[te,rt,lt_]) if bt else (a,b,te)
+        G=coo_matrix((np.r_[et,et]+1e-6,(np.r_[ea,eb],np.r_[eb,ea])),shape=(N_,N_)).tocsr()
+        o_=np.array([[float(x['lat_o']),float(x['lon_o'])] for x in w_]); d_=np.array([[float(x['lat_d']),float(x['lon_d'])] for x in w_])
+        do,io=tr.query(unit(o_[:,0],o_[:,1])); dd_,id_=tr.query(unit(d_[:,0],d_[:,1]))
+        ex=offroad_min(o_[:,0],o_[:,1],ch2km(do))+offroad_min(d_[:,0],d_[:,1],ch2km(dd_))
+        ud,inv=np.unique(id_,return_inverse=True); D=dijkstra(G,directed=True,indices=ud,limit=60*48)
+        for x,z in zip(w_,D[inv,io]+ex): out_.writerow(list(x.values())+[round(float(z),1)])
+    print('trips done',round(time.time()-t0)); sys.exit()
 CJ=json.load(open(SITE+'/clinics.json')); C=CJ['C']; V=json.load(open(SITE+'/ccpp.json'))
 clat=np.array(C['lat'])/1e4; clon=np.array(C['lon'])/1e4; f=np.array(C['f'])
 lvl=f>>2; pub=(f&2)>0; gen=(f&1)>0
@@ -153,7 +207,7 @@ V['boat']=[int(p<0.9*q)+2*int(h_<0.9*r_) for p,q,h_,r_ in zip(out['pcar'][0],out
 # confidence flag per village: 0 high, 1 medium, 2 low (see README "Confianza")
 fx=np.array(C['fx']); tp=out['pcar'][0]; d1=np.array(V['d1'])/10
 spd=np.where(tp>0,d1/np.maximum(tp,1e-6)*60,99); far=d1>3
-low=(wv>5)|(far&(spd<1)); med=(wv>2)|(far&(spd<2))|(lab[iv]!=big)|(fx[out['pcar'][1]]>0)
+low=(wv>5)|(far&(spd<1)); med=(wv>2)|(far&(spd<2))|(lab[iv]!=big)|np.isin(fx[out['pcar'][1]],(1,2,4))
 V['q']=[int(x) for x in np.where(low,2,np.where(med,1,0))]
 print('confianza alta/media/baja',np.bincount(V['q'],minlength=3))
 px,py=pix(vlon,vlat); V['elev']=[int(x) for x in M[py,px]]

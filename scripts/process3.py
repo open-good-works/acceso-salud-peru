@@ -12,17 +12,12 @@ import unicodedata, re
 def norm(t):
     t=unicodedata.normalize('NFD',(t or '').upper()); t=''.join(ch for ch in t if unicodedata.category(ch)!='Mn')
     return re.sub(r'\s+',' ',re.sub(r'[^A-Z0-9 ]',' ',t)).strip()
-STRIP=re.compile(r'^(PUESTO DE SALUD|PUESTO SALUD|CENTRO DE SALUD|CENTRO SALUD|P S|C S|PS|CS|HOSPITAL|POSTA MEDICA|POSTA|ESTABLECIMIENTO DE SALUD|E S)\s+|\b(I|II|III) [1-4E]\b|\bI[1-4]\b')
 def nk(t):
     t=unicodedata.normalize('NFD',(t or '').upper().strip()); t=t.replace('\u0301','').replace('\u0308','').replace('\u0300','')
     t=unicodedata.normalize('NFC',t)
     # clean place names: footnote marks ("PUTUMAYO 1/"), line breaks, stray characters and a typo in the IGN layer
     t=re.sub(r'\s*\d+/\s*$','',t).replace('`','').replace('RECOD0','RECODO')
     return re.sub(r'\s+',' ',t).strip()
-def core(n):
-    n=norm(n)
-    for _ in range(3): n=STRIP.sub('',n).strip()
-    return n
 # ---- villages (dedupe same name within 500 m, unnamed within 50 m)
 r=shapefile.Reader(CCPP,encoding='utf-8')
 raw=[]
@@ -44,21 +39,12 @@ for i,j in sorted(pairs):
         drop.add(j if keep_i else i)
 pts=[p for k,p in enumerate(raw) if k not in drop]
 print('villages raw',len(raw),'duplicates removed',len(drop),'kept',len(pts))
-bydist=collections.defaultdict(list)
-for k,p in enumerate(pts): bydist[p[7][:6]].append(k)
 # ---- facilities
 rows=list(csv.DictReader(open(RENIPRESS,encoding='utf-8-sig'),delimiter=';'))
 PUB={'MINSA','GOBIERNO REGIONAL','MUNICIPALIDAD PROVINCIAL','MUNICIPALIDAD DISTRITAL'}
 cl=[];fixc=collections.Counter()
-def locate(x):
-    u=x['UBIGEO'].zfill(6); ks=bydist.get(u,[])
-    if not ks: return None
-    c=core(x['NOMBRE'])
-    m=[k for k in ks if norm(pts[k][2])==c and c]
-    if len(m)==1: return pts[m[0]][0],pts[m[0]][1],1
-    cap=[k for k in ks if pts[k][6]=='Capital de Distrito']
-    if cap: return pts[cap[0]][0],pts[cap[0]][1],2
-    return None
+from locate import Locator
+locate=Locator(rows,[(p[0],p[1],p[2],p[6],p[7][:6]) for p in raw])
 for x in rows:
     if x['ESTADO']!='ACTIVO': continue
     cat=x['CATEGORIA']; tipo=x['TIPO_ESTABLECIMIENTO']
@@ -71,17 +57,9 @@ for x in rows:
     except: ok=False
     fx=0
     if (pub or x['INSTITUCION']=='ESSALUD') and general and lvl>=1:   # relocate public and EsSalud care facilities with bad coordinates
-        far=True
-        if ok:
-            ks=bydist.get(x['UBIGEO'].zfill(6),[])
-            if ks:
-                a=np.array([[pts[k][0],pts[k][1]] for k in ks]); far=np.min(np.hypot(a[:,0]-lat,(a[:,1]-lon)*np.cos(np.radians(lat))))*111>15
-            else: far=False
-        if not ok or far:
-            loc=locate(x)
-            if loc: lat,lon,fx=loc; ok=True; fixc[('missing' if fx and not x['NORTE'] else 'moved',fx)]+=1
-            elif not ok: fixc['dropped_no_coords']+=1
-            else: fixc['far_kept']+=1
+        loc=locate(x)
+        if loc: lat,lon,fx=loc; ok=True; fixc[['registry','village name','district capital','other open source','registry, doubtful'][fx]]+=1
+        else: ok=False; fixc['dropped, no location']+=1
     if not ok: continue
     cl.append(dict(lat=round(lat,5),lon=round(lon,5),n=x['NOMBRE'].strip(),c=cat,i=x['INSTITUCION'],k=x['CLASIFICACION'],
         d=x['DEPARTAMENTO'],p=x['PROVINCIA'],di=x['DISTRITO'],t=x['TELEFONO'].strip(),h=x['HORARIO'].strip(),cod=x['COD_IPRESS'],

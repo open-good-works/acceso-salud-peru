@@ -4,9 +4,9 @@ title: "Acceso a salud en Perú: tiempo de viaje a postas y hospitales públicos
 type: dataset
 authors:
   - name: "open-good-works"
-version: "1.4.1"
+version: "1.5"
 doi: "10.5281/zenodo.24947269"
-date-released: "2026-12-08"
+date-released: "2026-12-30"
 url: "https://open-good-works.github.io/acceso-salud-peru/"
 identifiers:
   - type: doi

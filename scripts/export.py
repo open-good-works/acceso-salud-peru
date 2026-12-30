@@ -32,7 +32,7 @@ zipw('centros_poblados_acceso_salud.csv.zip','centros_poblados_acceso_salud.csv'
 feats=[{"type":"Feature","geometry":{"type":"Point","coordinates":[V['lon'][i]/1e4,V['lat'][i]/1e4]},"properties":dict(zip(VF,vrow(i)))} for i in range(n)]
 zipw('centros_poblados_acceso_salud.geojson.zip','centros_poblados_acceso_salud.geojson',json.dumps({"type":"FeatureCollection","features":feats},ensure_ascii=False))
 CF=['codigo_renipress','nombre','tipo_en_mapa','categoria','institucion','clasificacion','distrito','provincia','departamento','lat','lon','ubicacion','telefono','horario']
-FX=['registro','aprox_nombre_centro_poblado','aprox_capital_distrito']
+FX=['registro','aprox_nombre_centro_poblado','aprox_capital_distrito','otra_fuente_abierta','registro_dudoso']
 with open(os.path.join(OUT,'establecimientos_salud.csv'),'w',newline='',encoding='utf-8-sig') as f:
     w=csv.writer(f); w.writerow(CF)
     for j in range(len(C['n'])):
