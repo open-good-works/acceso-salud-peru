@@ -58,7 +58,7 @@ deps=sorted({p[2] for p in tab['place']}); di_={d:k for k,d in enumerate(deps)};
 dj(dict(lat=delta(V['lat']),lon=delta(V['lon']),u=V['u'],pop=V['pop'],q=V['q'],tab=tab,deps=deps),os.path.join(SITE,'v','base.json'))
 for k in TK: dj(V[k],os.path.join(SITE,'v',k+'.json'))
 dj(V['n'],os.path.join(SITE,'v','n.json'))
-dj(dict(lat=delta(C['lat']),lon=delta(C['lon']),f=C['f'],c=C['c'],i=C['i'],u=C['u'],fx=C['fx']),os.path.join(SITE,'c','base.json'))
+dj(dict(lat=delta(C['lat']),lon=delta(C['lon']),f=C['f'],c=C['c'],i=C['i'],u=C['u'],fx=C['fx'],r=C['r']),os.path.join(SITE,'c','base.json'))
 dj({k:C[k] for k in ('n','k','t','h','cod')},os.path.join(SITE,'c','detalle.json'))
 # per department: names and details (NN.json) + times and nearest facility for one network and travel mode (NN_<net><mode>.json)
 for k,d in enumerate(deps):

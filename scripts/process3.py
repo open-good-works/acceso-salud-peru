@@ -1,4 +1,4 @@
-import shapefile, csv, json, collections, numpy as np, sys
+import os, shapefile, csv, json, collections, numpy as np, sys
 from scipy.spatial import cKDTree
 from common import *
 OUT=sys.argv[1]
@@ -45,6 +45,11 @@ PUB={'MINSA','GOBIERNO REGIONAL','MUNICIPALIDAD PROVINCIAL','MUNICIPALIDAD DISTR
 cl=[];fixc=collections.Counter()
 from locate import Locator
 locate=Locator(rows,[(p[0],p[1],p[2],p[6],p[7][:6]) for p in raw])
+# v1.6: "E" categories (II-E, III-E) mix specialised institutes with real general hospitals that did not get II-1 or III-1.
+# Each public one is decided by hand from what it does, with its sources, in entradas/HOSPITALES_E.csv (rule in the README).
+RANK={'I-1':1,'I-2':2,'I-3':3,'I-4':4,'II-1':5,'II-2':6,'III-1':7,'III-2':8}
+HE={r['codigo_renipress']:r for r in csv.DictReader(open(os.path.join(ENTRADAS,'HOSPITALES_E.csv'),encoding='utf-8'))}
+AS={'alta_complejidad':7,'hospital':5,'centro_salud':4,'no':0}; seen=set(); unk=[]
 for x in rows:
     if x['ESTADO']!='ACTIVO': continue
     cat=x['CATEGORIA']; tipo=x['TIPO_ESTABLECIMIENTO']
@@ -53,6 +58,11 @@ for x in rows:
     # specialised institutes (cancer, eye, mental health, children's...) are often registered as III-2, not III-E: not general care
     if re.match(r'(INSTITUTO|IRO\b)',x['NOMBRE'].strip().upper()): general=False
     lvl = 2 if cat in('II-1','II-2','III-1','III-2') else (1 if cat.startswith('I-') else 0)
+    rank=RANK.get(cat,0)
+    if pub and general and cat in('II-E','III-E'):
+        h=HE.get(x['COD_IPRESS'])
+        if h: seen.add(x['COD_IPRESS']); rank=AS[h['cuenta_como']]; lvl=2 if rank>=5 else 1 if rank else 0
+        else: unk.append(x['COD_IPRESS']+' '+x['NOMBRE'])
     try: lat,lon=float(x['NORTE']),float(x['ESTE']); ok=inpe(lat,lon)
     except: ok=False
     fx=0
@@ -63,7 +73,8 @@ for x in rows:
     if not ok: continue
     cl.append(dict(lat=round(lat,5),lon=round(lon,5),n=x['NOMBRE'].strip(),c=cat,i=x['INSTITUCION'],k=x['CLASIFICACION'],
         d=x['DEPARTAMENTO'],p=x['PROVINCIA'],di=x['DISTRITO'],t=x['TELEFONO'].strip(),h=x['HORARIO'].strip(),cod=x['COD_IPRESS'],
-        pub=pub,lvl=lvl,gen=general,fx=fx))
+        pub=pub,lvl=lvl,gen=general,rank=rank,fx=fx))
+print('E-category hospitals reviewed',len(seen),'| new ones NOT reviewed, not counted:',unk or 'none','| in the list but no longer active:',[h['nombre'] for k,h in HE.items() if k not in seen and h['cuenta_como']!='no'] or 'none')
 print('facilities',len(cl),dict(fixc))
 prim=[c for c in cl if c['pub'] and c['gen'] and c['lvl']>=1]
 hos=[c for c in cl if c['pub'] and c['gen'] and c['lvl']==2]
@@ -86,7 +97,7 @@ for c in cl:
     C['lat'].append(round(c['lat']*1e4));C['lon'].append(round(c['lon']*1e4));C['n'].append(c['n']);C['c'].append(T('cat',c['c']))
     C['i'].append(T('inst',c['i']));C['k'].append(T('clas',c['k']));C['u'].append(T('place',(nk(c['di']),nk(c['p']),nk(c['d']))))
     C['t'].append(c['t']);C['h'].append(c['h']);C['cod'].append(c['cod'])
-    C['f'].append(c['lvl']*4+c['pub']*2+c['gen']);C.setdefault('fx',[]).append(c['fx'])
+    C['f'].append(c['lvl']*4+c['pub']*2+c['gen']);C.setdefault('fx',[]).append(c['fx']);C.setdefault('r',[]).append(c['rank'])
 pi=[idx[id(prim[j])] for j in i1]; hi=[idx[id(hos[j])] for j in i2]
 V=dict(lat=[round(p[0]*1e4) for p in pts],lon=[round(p[1]*1e4) for p in pts],n=[p[2] for p in pts],
   u=[T('place',(nk(p[3]),nk(p[4]),nk(p[5]))) for p in pts],d1=[int(round(float(x)*10)) for x in d1],c1=pi,d2=[int(round(float(x)*10)) for x in d2],c2=hi)

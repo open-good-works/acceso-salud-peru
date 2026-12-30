@@ -1,6 +1,6 @@
 # Validación / Validation
 
-Versión 1.5.1 (establecimientos RENIPRESS al 30/11/2026). *English summary at the end.*
+Versión 1.6 (establecimientos RENIPRESS al 30/11/2026). *English summary at the end.*
 
 Este mapa es un modelo. Esta página reúne todo lo que se ha comprobado sobre sus resultados, y lo que todavía no, para que cada usuario decida cuánto confiar en él.
 
@@ -10,10 +10,12 @@ Este mapa es un modelo. Esta página reúne todo lo que se ha comprobado sobre s
 |---|---|
 | **146 viajes reportados** por oficinas de salud y estudios (sección 1b) | Viajes en vehículo de 1 h o más: 88 % dentro de un factor de 1.5 (81 % en la 1.4.1). Viajes cortos, a pie y en bote: bastante peor |
 | 12 viajes entre ciudades | Error típico ~7 % (9 % en la 1.4.1); el modelo queda en promedio 4 % por debajo |
-| Comparación con Carrasco-Escobar y col. (2020) | Mismo orden de magnitud; este mapa da tiempos más altos a postas (43 vs 39 min) y a hospitales (163 vs 152 min) |
-| Sensibilidad al factor de pendiente (K = 1 a 3) | Personas a más de 1 h de una posta: 1.32 a 1.65 millones (4.0 a 5.0 %) |
-| Cálculo por celda de población en vez de por centro poblado | 5.3 % a más de 1 h (frente a 4.5 %) |
-| Centros poblados con confianza baja | 3,758 de 134,854 (unas 123,000 personas) |
+| Comparación con Carrasco-Escobar y col. (2020) | Mismo orden de magnitud; este mapa da tiempos más altos a postas (43 vs 39 min) y a hospitales (161 vs 152 min) |
+| Sensibilidad al factor de pendiente (K = 1 a 3) | Personas a más de 1 h de una posta: 1.26 a 1.59 millones (3.8 a 4.7 %) |
+| Cálculo por celda de población en vez de por centro poblado | 5.3 % a más de 1 h (frente a 4.3 %) |
+| Centros poblados con confianza baja | 3,758 de 134,854 (unas 112,000 personas) |
+| Población de las 196 provincias contra el INEI (sección 3b) | Todas coinciden con la proyección 2022; las 27 con dato publicado del censo 2025 están dentro de 13 % |
+| Hospitales de categoría "E", revisados uno por uno (sección 3c) | 9 de 22 cuentan como hospital |
 | Comparación con el mapa mundial del Malaria Atlas Project (Weiss y col., 2020) | **Pendiente** |
 
 ## 1. Calibración con viajes entre ciudades
@@ -72,21 +74,21 @@ Se reunieron 158 viajes publicados, casi todos entre un pueblo o posta y otro es
 
 [Carrasco-Escobar y col. (2020)](https://pmc.ncbi.nlm.nih.gov/articles/PMC7524891/) calcularon el tiempo desde 145,134 localidades hasta establecimientos del MINSA y gobiernos regionales, con una superficie de fricción de 30 m en Google Earth Engine.
 
-| Medida (minutos, mediana y rango intercuartil) | Carrasco-Escobar 2020 | Este mapa v1.5 |
+| Medida (minutos, mediana y rango intercuartil) | Carrasco-Escobar 2020 | Este mapa v1.6 |
 |---|---|---|
 | Atención primaria, todas las localidades | 39 (20 a 93) | 43 (19 a 91) |
-| Hospital (nivel secundario en el estudio; II o III aquí) | 152 (75 a 251) | 163 (79 a 269) |
+| Hospital (nivel secundario en el estudio; II o III aquí) | 152 (75 a 251) | 161 (77 a 267) |
 | Atención primaria, zonas rurales | 85 | 46 |
 | Atención primaria, zonas urbanas | 16 | 8 |
-| Hospital, zonas rurales | 226 | 170 |
-| Hospital, zonas urbanas | 70 | 40 |
+| Hospital, zonas rurales | 226 | 168 |
+| Hospital, zonas urbanas | 70 | 34 |
 
-En este mapa, "urbano" es una aproximación: centros poblados con 500 o más personas estimadas (6,957 lugares). El estudio usa la clasificación oficial, así que las filas urbano/rural no son directamente comparables.
+En este mapa, "urbano" es una aproximación: centros poblados con 500 o más personas estimadas (6,666 lugares). El estudio usa la clasificación oficial, así que las filas urbano/rural no son directamente comparables.
 
 **Por qué difieren:**
 
 - **Lugares distintos:** el estudio usa localidades del Ministerio de Educación (2018); este mapa usa centros poblados del IGN (2025), con más caseríos y estancias pequeñas de altura.
-- **Establecimientos de otro año:** el estudio usa RENAES 2017 (7,881 de atención primaria); este mapa usa RENIPRESS 2026 (8,774 postas públicas).
+- **Establecimientos de otro año:** el estudio usa RENAES 2017 (7,881 de atención primaria); este mapa usa RENIPRESS 2026 (8,789 postas públicas).
 - **Caminos:** el estudio usa la red vial del MTC; este mapa usa OpenStreetMap, que tiene más caminos vecinales pero también vacíos.
 - **Método:** el estudio usa una cuadrícula (se puede atravesar cualquier terreno a una velocidad según la cobertura del suelo); este mapa usa la red de caminos y ríos y solo camina fuera de ella al inicio y al final.
 
@@ -96,11 +98,27 @@ El factor K que reduce la velocidad en pendiente es el supuesto más influyente.
 
 | K | Mediana por centro poblado a posta | Personas a más de 1 h de una posta | Personas a más de 2 h de un hospital |
 |---|---|---|---|
-| 1.0 | 40 min | 1.32 millones (4.0 %) | 4.04 millones (12.1 %) |
-| **2.0 (usado)** | **43 min** | **1.50 millones (4.5 %)** | **4.51 millones (13.6 %)** |
-| 3.0 | 46 min | 1.65 millones (5.0 %) | 4.89 millones (14.7 %) |
+| 1.0 | 40 min | 1.26 millones (3.8 %) | 3.69 millones (11.1 %) |
+| **2.0 (usado)** | **43 min** | **1.43 millones (4.3 %)** | **4.11 millones (12.3 %)** |
+| 3.0 | 46 min | 1.59 millones (4.7 %) | 4.44 millones (13.3 %) |
 
 Las cifras nacionales cambian poco; el orden de las zonas más alejadas casi no cambia.
+
+## 3b. Población por provincia (versión 1.6)
+
+- La versión 1.5.1 daba al Callao 257,919 personas porque Overture Maps no tiene población para esa provincia. En otras 10 provincias la cifra de Overture se aleja más de un tercio de la del INEI (Barranca, Cajatambo, Canta, Caylloma, Condorcanqui, Datem del Marañón, Huaral, Huarochirí, Huaura y Vilcas Huamán). Ya no se usa.
+- **Control automático:** el proceso se detiene si falta una provincia, si la tabla no suma los totales nacionales del INEI (31,237,385 en 2017 y 33,396,698 en 2022), si alguna provincia se aleja más de 20 % del censo 2025 o si el mapa terminado difiere más de 2 % en alguna provincia. Se probó poniendo a propósito el error del Callao: el proceso se detuvo.
+- **Contra el censo 2025:** el INEI ha publicado por ahora la población contada de las 27 provincias con más de 200,000 habitantes. Sumando la omisión nacional (4.25 %), la proyección 2022 queda entre 0.88 (Lambayeque) y 1.13 (San Román) veces ese censo; Callao, 1.08. Cuando salga la tabla completa convendrá usarla.
+- **Límite:** dentro de cada provincia, el reparto entre pueblos sigue siendo una estimación de HRSL.
+
+## 3c. Hospitales de categoría "E" (versión 1.6)
+
+Una revisión independiente encontró que Juanjuí figuraba a 140 minutos de un hospital teniendo uno. Al revisar los 22 establecimientos públicos II-E y III-E apareció otro caso más grande: los dos hospitales públicos de Huancayo son III-E, y la ciudad figuraba a 47 minutos de un hospital. La regla está en el README (método, punto 1) y cada decisión, con fuentes, en [`entradas/HOSPITALES_E.csv`](entradas/HOSPITALES_E.csv).
+
+- **Cambio:** unas 240,000 personas quedan más de 1 hora más cerca de un hospital (provincias de Mariscal Cáceres, Bellavista, Islay, La Mar y Huallaga). Ningún centro poblado queda más lejos.
+- **Casos con servicio limitado:** Alto Inclán (Mollendo) programa cirugías solo dos días por semana, y Pacasmayo tenía en 2024 especialistas 12 horas al día. Cuentan como hospital, pero una emergencia quirúrgica puede terminar en otro.
+- **Casos por confirmar:** en Chalhuanca, Banda de Shilcayo, Simón Bolívar (Cajamarca), Municipal de Arequipa y Jesús Nazareno (Ayacucho) no se encontró una fuente que confirme cirugías. Solo Chalhuanca cambiaría los tiempos de forma importante.
+- **Fuentes:** noticias, informes públicos y actividad que cada establecimiento declara a SUSALUD. Dos cifras declaradas de emergencias (San Miguel y Chalhuanca) no son creíbles y no se usaron.
 
 ## 4. Revisiones internas (versiones 1.3 a 1.4.1)
 
@@ -127,8 +145,10 @@ Las cifras nacionales cambian poco; el orden de las zonas más alejadas casi no 
 - **Reported trips (v1.5):** 146 trips published by health offices and studies (section 1b). Vehicle trips of 1 h or more: 88 % within a factor of 1.5 (81 % in v1.4.1). The model does poorly on short vehicle trips (40 % within ×1.5, it leaves out waiting and stops), walking (50 %, it is too slow) and speedboats (none of 3). These are stated times, not GPS measurements, and half of the vehicle trips come from one health network.
 - **Intercity trips:** 12 trips, ~7 % typical error (not used for the v1.5 adjustments).
 - **What changed the results:** villages now join the nearest point of a road rather than the nearest junction (51,503 places affected). Added roads (~14,400 km) bring 1,117 places more than 15 min closer but barely move national figures.
-- **Benchmark:** versus Carrasco-Escobar et al. (2020), median time to primary care is 43 vs 39 min and to hospital 163 vs 152 min (v1.5). Differences come from a denser 2025 IGN village layer, 2026 facility registry, OSM roads vs the MTC network, and a network model vs a raster friction surface (section 2).
-- **Sensitivity:** varying the slope factor K from 1 to 3 moves people >1 h from a public primary-care facility between 1.32 and 1.65 million (4.0 to 5.0 %). Computing times per ~1 km population cell instead of per village gives 5.3 % (4.5 % per village).
+- **Benchmark:** versus Carrasco-Escobar et al. (2020), median time to primary care is 43 vs 39 min and to hospital 161 vs 152 min (v1.6). Differences come from a denser 2025 IGN village layer, 2026 facility registry, OSM roads vs the MTC network, and a network model vs a raster friction surface (section 2).
+- **Sensitivity:** varying the slope factor K from 1 to 3 moves people >1 h from a public primary-care facility between 1.26 and 1.59 million (3.8 to 4.7 %). Computing times per ~1 km population cell instead of per village gives 5.3 % (4.3 % per village).
+- **Population check (v1.6):** all 196 provinces match INEI's 2022 projection, and the 27 provinces with published 2025 census counts are within 13 % of them. The build stops if a province is missing or off.
+- **"E"-category hospitals (v1.6):** all 22 public ones were reviewed; 9 count as hospitals. Two of them have limited surgery hours (Mollendo, Pacasmayo), and Chalhuanca is still to be confirmed.
 - **Population fix (v1.4.1):** HRSL is now clipped to Peru at its native ~30 m resolution, so Brazilian and Colombian border towns (Atalaia do Norte, Benjamin Constant, Tabatinga/Leticia) are no longer counted in Peruvian villages such as Amelia (was ~17,700 people). A known HRSL artifact west and north of Iquitos (~488,000 people) is now reassigned to the nearest city instead of the nearest district capital.
 - **Internal checks (v1.3):** 13,149 disconnected OSM road fragments joined to the main network; villages with implied straight-line speed under 1 km/h reduced from 2,116 to 1,589; vehicle time capped at walking time; population cells now go to a nearby village with similar access (this removed Lima's eastern edge from the top of the remote-village ranking); per-village confidence flag (98,409 high, 29,741 medium, 6,704 low). 57 of the top 60 villages in the priority ranking have medium or low confidence, so the ranking is a list of places to verify.
 - **Not yet done:** GPS-measured rural trips, and comparison with the Malaria Atlas Project global travel-time map.

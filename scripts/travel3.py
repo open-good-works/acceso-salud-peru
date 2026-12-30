@@ -180,10 +180,9 @@ for nm,ref in (('p',prim),('h',hosp)):
     (tc,cc),(tw_,cw)=out[nm+'car'],out[nm+'walk']; w_=tw_<tc
     out[nm+'car']=(np.where(w_,tw_,tc),np.where(w_,cw,cc)); print(nm,'car replaced by walk',w_.sum())
 # ---------- service levels and EsSalud (v1.4): same model, other destination sets, villages only
-# levels: p = I-1 or higher (posta), c = I-3 or higher (centro de salud), h = II-1..III-2 (hospital), x = III-1/III-2 (alta complejidad)
+# levels: p = I-1 or higher (posta), c = I-3 or higher (centro de salud), h = II-1..III-2 (hospital), x = III-1/III-2 (alta complejidad); plus reviewed II-E/III-E
 # networks: '' = public (MINSA, regional governments, municipalities); 'e' = public + EsSalud
-RANK={'I-1':1,'I-2':2,'I-3':3,'I-4':4,'II-1':5,'II-2':6,'III-1':7,'III-2':8}
-crank=np.array([RANK.get(CJ['tab']['cat'][x],0) for x in C['c']])
+crank=np.array(C['r'])   # 1-8 = I-1..III-2; II-E and III-E hospitals as decided in entradas/HOSPITALES_E.csv (process3.py)
 ess=np.array([CJ['tab']['inst'][x]=='ESSALUD' for x in C['i']])
 LV={'p':1,'c':3,'h':5,'x':7}
 for L,lo in LV.items():

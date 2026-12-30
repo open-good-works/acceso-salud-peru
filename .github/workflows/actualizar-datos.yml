@@ -5,6 +5,7 @@ on:
     - cron: '0 9 8 * *'   # day 8 of each month, 09:00 UTC
   workflow_dispatch:
   push:
+    branches: [main]     # not on tags or test branches
     paths: ['entradas/**']   # someone uploaded a new RENIPRESS file by hand
 permissions:
   contents: write

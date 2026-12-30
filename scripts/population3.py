@@ -5,7 +5,8 @@
 # 2) each cell goes to the nearest centro poblado within 10 km whose travel time to a posta is similar to the cell's own
 #    (|difference| <= half the larger time + 15 min; else simply the nearest). This stops city population being counted
 #    in a remote hillside village just outside town (e.g. Lima's eastern edge);
-# 3) each province is scaled to its census-based total (Overture Maps divisions).
+# 3) each province is scaled to its official total (INEI projection for 2022, entradas/POBLACION_PROVINCIAS.csv).
+# 4) the finished map is compared with INEI province by province; the build stops if any is more than 2 % off.
 import numpy as np, json, os, sys, shapely, shapefile
 from scipy.spatial import cKDTree
 from common import *
@@ -13,7 +14,7 @@ SITE=sys.argv[1]
 grid=np.load(os.path.join(CACHE,'hrsl_001.npy')); G=0.01; LAT0,LON0=-19.0,-82.0
 iy,ix=np.nonzero(grid>0); pop=grid[iy,ix]; lat=LAT0+(iy+.5)*G; lon=LON0+(ix+.5)*G
 O=json.load(open(os.path.join(CACHE,'overture_pe_pop.json')))
-provs=[(n,p,shapely.from_geojson(g)) for n,p,g in O['cty'] if p]
+provs=[(n,p,shapely.from_geojson(g)) for n,p,g in O['cty']]; assert len(provs)==196 and all(p for _,p,_ in provs),'province without a population'
 peru=shapely.union_all([g for _,_,g in provs]).buffer(0.005)
 CT=np.load(os.path.join(CACHE,'cell_times.npz')); assert (CT['hy']==iy).all() and (CT['hx']==ix).all()
 ctp=CT['p'].astype(float)
@@ -47,6 +48,9 @@ for pi,(name,tot,g) in enumerate(provs):
     if s>0: P[m]=H[m]*tot/s; f.append(tot/s)
 print('province factors p5/median/p95',np.percentile(f,[5,50,95]).round(2),'total',P.sum().round())
 V['pop']=[int(round(x)) for x in P]
+bad=[f'{name}: map {P[prov_of==pi].sum():.0f}, INEI {tot}' for pi,(name,tot,g) in enumerate(provs) if abs(P[prov_of==pi].sum()/tot-1)>0.02]
+print('province check:',len(provs)-len(bad),'of',len(provs),'provinces match INEI; people outside every province',P[prov_of<0].sum().round(),'factors min/max',min(f).round(2),max(f).round(2))
+if bad: sys.exit('POPULATION CHECK FAILED\n'+'\n'.join(bad))
 json.dump(V,open(SITE+'/ccpp.json','w'),ensure_ascii=False,separators=(',',':'))
 tpc=np.array(V['tpc']);thc=np.array(V['thc'])
 print('people >1h posta',P[tpc>60].sum().round(),(P[tpc>60].sum()/P.sum()).round(3),' >2h hosp',P[thc>120].sum().round(),(P[thc>120].sum()/P.sum()).round(3))

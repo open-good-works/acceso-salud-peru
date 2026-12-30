@@ -17,14 +17,19 @@ Tiempo de viaje estimado desde cada uno de los ~135,000 centros poblados del Per
 | Investigadores | Descargas completas (CSV, GeoJSON), diccionario de datos, código y método reproducible (`scripts/`). |
 | Estudiantes y público | "Cómo leer este mapa" en la página, en lenguaje simple. |
 
-## Resultados principales (versión 1.5.1, datos de establecimientos al 30/11/2026)
+## Resultados principales (versión 1.6, datos de establecimientos al 30/11/2026)
 
-- **4.5 %** de la población (~1.5 millones de personas) vive a más de **1 hora** de una posta pública, en vehículo o bote.
-- **13.6 %** (~4.5 millones) vive a más de **2 horas** de un hospital público (categoría II o III).
-- **4.9 %** (~1.6 millones) vive a más de **2 horas** de un centro de salud público (I-3 o más).
-- **36.7 %** (~12.2 millones) vive a más de **4 horas** de un hospital público de alta complejidad (III-1 o III-2).
-- Sumar **EsSalud** cambia poco: 4.5 % sigue a más de 1 hora de una posta y 13.4 % a más de 2 horas de un hospital, porque casi todos sus establecimientos están en ciudades que ya tienen uno público. Donde más ayuda es en alta complejidad (33.2 % a más de 4 horas).
-- Por centro poblado, la mediana es 43 minutos a una posta y 2 h 43 min a un hospital público; como la mayoría de la población vive en ciudades, la mediana por persona es de 4 y 12 minutos.
+- **4.3 %** de la población (~1.4 millones de personas) vive a más de **1 hora** de una posta pública, en vehículo o bote.
+- **12.3 %** (~4.1 millones) vive a más de **2 horas** de un hospital público (categoría II o III).
+- **4.7 %** (~1.6 millones) vive a más de **2 horas** de un centro de salud público (I-3 o más).
+- **31.8 %** (~10.6 millones) vive a más de **4 horas** de un hospital público de alta complejidad (III-1 o III-2).
+- Sumar **EsSalud** cambia poco: 4.3 % sigue a más de 1 hora de una posta, 12.2 % a más de 2 horas de un hospital y 31.7 % a más de 4 horas de uno de alta complejidad, porque casi todos sus establecimientos están en ciudades que ya tienen uno público.
+- Por centro poblado, la mediana es 43 minutos a una posta y 2 h 40 min a un hospital público; como la mayoría de la población vive en ciudades, la mediana por persona es de 4 y 11 minutos.
+
+**Qué cambió en la versión 1.6** (son correcciones del cálculo, no mejoras reales del acceso):
+
+- **Hospitales que faltaban.** Nueve hospitales públicos registrados en una categoría "E" (especializada) no contaban, aunque atienden a toda la población y operan: Juanjuí, Bellavista (San Martín), San Miguel (La Mar), Alto Inclán de Mollendo, Pacasmayo, Túpac Amaru (Cusco), Daniel Alcides Carrión (Huancayo), Lima Este - Vitarte y Casimiro Ulloa (Lima). Juanjuí figuraba a 140 minutos de un hospital teniendo uno. Unas 240,000 personas quedan más de 1 hora más cerca de un hospital que en la 1.5.1. La regla está en el punto 1 del método y la lista completa, con fuentes, en [`entradas/HOSPITALES_E.csv`](entradas/HOSPITALES_E.csv).
+- **Población.** Las 196 provincias usan ahora la proyección oficial del INEI para 2022 (33.4 millones). Antes venían de Overture Maps, que no tenía dato para el Callao (el mapa mostraba 257,919 personas en vez de 1,171,648) y daba cerca de 60 % de más en Caylloma y Condorcanqui. El proceso se detiene si el total de alguna provincia no coincide con el del INEI.
 
 **Qué cambió en la versión 1.5.1:** se corrigió la población de las nueve provincias de la región Lima (Barranca, Cajatambo, Canta, Cañete, Huaral, Huarochirí, Huaura, Oyón y Yauyos), que venía equivocada en la fuente (por ejemplo, Canta figuraba con 270,011 personas). Ahora se usa el censo de 2017. Los tiempos de viaje no cambian; el total a más de 1 hora de una posta pasa de 4.6 % a 4.5 %.
 
@@ -33,7 +38,9 @@ Tiempo de viaje estimado desde cada uno de los ~135,000 centros poblados del Per
 ## Método
 
 1. **Establecimientos** (RENIPRESS, SUSALUD): solo estado ACTIVO.
-   - Cuatro **niveles** (categorías del Ministerio de Salud; cada nivel incluye los superiores): *posta* = I-1 en adelante; *centro de salud* = I-3 en adelante; *hospital* = II-1, II-2, III-1 y III-2; *alta complejidad* = III-1 y III-2. Solo establecimientos generales (con o sin internamiento); no cuentan las categorías "E" ni los institutos especializados (nombre que empieza con "Instituto"), aunque estén registrados como III-2 (desde la versión 1.4).
+   - Cuatro **niveles** (categorías del Ministerio de Salud; cada nivel incluye los superiores): *posta* = I-1 en adelante; *centro de salud* = I-3 en adelante; *hospital* = II-1, II-2, III-1 y III-2; *alta complejidad* = III-1 y III-2. Solo establecimientos generales (con o sin internamiento); no cuentan los institutos especializados (nombre que empieza con "Instituto"), aunque estén registrados como III-2 (desde la versión 1.4).
+   - **Categorías "E"** (II-E, III-E; versión 1.6): la norma de categorías (NTS 021-MINSA) no obliga a un II-E a tener emergencia ni centro quirúrgico, así que la categoría sola no dice si funciona como hospital. Los 22 públicos se revisaron uno por uno. Cuenta como hospital el que cumple las tres condiciones: (a) atiende a toda la población, no a un solo grupo o especialidad; (b) tiene emergencia y hospitalización en uso; (c) una fuente publicada confirma que opera. Si cumple (a) pero no se pudo confirmar (c), cuenta como centro de salud (6 casos, entre ellos Lamas, sin sala de operaciones, y Chalhuanca). Los materno infantiles, pediátricos, de salud mental y de rehabilitación no cuentan (7). La decisión, el motivo, la actividad de 12 meses (setiembre de 2025 a agosto de 2026, reportada a SUSALUD y leída en datacloud.pe) y las fuentes están en [`entradas/HOSPITALES_E.csv`](entradas/HOSPITALES_E.csv). Un hospital "E" nuevo no cuenta hasta que se revise, y el proceso lo avisa. Los hospitales "E" de EsSalud no se han revisado y no cuentan.
+   - **Hospitales nuevos o cerrados:** se sigue el registro. El Hospital de Frontera de San Ignacio (Cajamarca) está construido, pero al 30/11/2026 el registro mantiene a San Ignacio como centro de salud I-4 y no se encontró ninguna noticia de su apertura, así que no cuenta. El de Ferreñafe fue cerrado por SUSALUD en marzo de 2025 y tampoco cuenta.
    - Dos **redes**: *pública* = MINSA, gobiernos regionales y municipalidades, que atienden a toda la población (incluido el SIS); *pública + EsSalud* suma el Seguro Social, que atiende solo a sus asegurados. Sanidades de FF.AA. y policía, INPE y privados se muestran en el mapa pero no se usan como destino.
    - **Ubicación** (versión 1.5, `scripts/locate.py`): se usa la coordenada del registro si cae en su propio distrito (o a menos de 2 km de él), o si hay un centro poblado o establecimiento con el mismo nombre a menos de 3 km. Si no, se busca en otro registro del mismo establecimiento o en Overture Maps (41 establecimientos), en el centro poblado del mismo nombre (154) o, en último caso, en la capital del distrito (124). Otros 52 quedan donde dice el registro, marcados como dudosos. 11 no se pudieron ubicar. Se marcan en los datos (`ubicacion`).
 2. **Centros poblados** (IGN, 136,587 puntos): se quitan 1,733 duplicados (mismo nombre a menos de 500 m, o puntos sin nombre a menos de 50 m).
@@ -48,15 +55,15 @@ Tiempo de viaje estimado desde cada uno de los ~135,000 centros poblados del Per
 4. **Tiempo de viaje**: algoritmo de Dijkstra con todos los establecimientos como origen; se toma el más cercano en tiempo. Si caminar en línea recta es más rápido, se usa eso.
    - Desde la versión 1.3, las piezas de caminos que OpenStreetMap no conecta con el resto de la red ("islas") se unen al camino principal más cercano con un tramo a pie.
    - El tiempo "en vehículo o bote" nunca es mayor que el tiempo a pie, porque caminar siempre es una opción.
-   - **Confianza** de cada centro poblado: *baja* si está a más de 5 km de un camino, o si el tiempo a la posta implica avanzar a menos de 1 km/h en línea recta (señal de senderos que faltan en OpenStreetMap); *media* si está a más de 2 km de un camino, si implica menos de 2 km/h, si su camino más cercano era una isla, o si la posta tiene ubicación aproximada; *alta* en los demás casos. Resultado: 108,164 alta, 22,932 media y 3,758 baja (unas 123,000 personas).
+   - **Confianza** de cada centro poblado: *baja* si está a más de 5 km de un camino, o si el tiempo a la posta implica avanzar a menos de 1 km/h en línea recta (señal de senderos que faltan en OpenStreetMap); *media* si está a más de 2 km de un camino, si implica menos de 2 km/h, si su camino más cercano era una isla, o si la posta tiene ubicación aproximada; *alta* en los demás casos. Resultado: 108,163 alta, 22,933 media y 3,758 baja (unas 112,000 personas).
 5. **Población**: High Resolution Settlement Layer (HRSL v1.5, Meta y CIESIN), sumada en celdas de ~1 km y asignada al centro poblado más cercano (máx. 10 km) **cuyo tiempo de viaje a la posta se parezca al de la propia celda** (diferencia de hasta la mitad del mayor + 15 min; si ninguno cumple, el más cercano). Así la población de una ciudad no se cuenta en un caserío de ladera vecino con peor acceso (antes pasaba en el borde este de Lima, en los anexos de Jicamarca).
-   - Cada provincia se ajusta a su población oficial (datos censales vía Overture Maps; para las nueve provincias de la región Lima, censo 2017 del INEI, porque las cifras de Overture están equivocadas).
+   - Cada provincia se ajusta a la proyección del INEI al 30 de junio de 2022 ([`entradas/POBLACION_PROVINCIAS.csv`](entradas/POBLACION_PROVINCIAS.csv), copiada de [citypopulation.de](https://www.citypopulation.de/en/peru/admin); los totales de los 25 departamentos y el nacional coinciden). `scripts/population3.py` compara cada provincia del mapa terminado con el INEI y detiene el proceso si alguna difiere más de 2 %.
    - HRSL es una capa mundial: desde la versión 1.4.1 se recorta al Perú en su resolución original (~30 m), para no contar pueblos del otro lado de la frontera (por ejemplo Atalaia do Norte, frente a Amelia, en Yavarí).
    - Celdas muy densas (>3,000 personas; >1,000 en Loreto, Ucayali y Madre de Dios) a más de 8 km de cualquier ciudad o capital de distrito se tratan como errores de ubicación de HRSL y se mueven a la ciudad (categoría CIUDAD del IGN) más cercana dentro de 45 km (121 celdas, sobre todo al oeste y al norte de Iquitos).
 
 ### Comparación con otros estudios
 
-Carrasco-Escobar y col. (2020, *Frontiers in Public Health*) estimaron una mediana de 39 minutos (RIC 20 a 93) desde los centros poblados hasta la atención primaria. Este mapa da 43 minutos. Para hospitales, ese estudio da 152 minutos al nivel secundario y 448 minutos al terciario; este mapa da 163 minutos a cualquier hospital público II o III. La comparación completa, la calibración y un análisis de sensibilidad están en **[VALIDACION.md](VALIDACION.md)**.
+Carrasco-Escobar y col. (2020, *Frontiers in Public Health*) estimaron una mediana de 39 minutos (RIC 20 a 93) desde los centros poblados hasta la atención primaria. Este mapa da 43 minutos. Para hospitales, ese estudio da 152 minutos al nivel secundario y 448 minutos al terciario; este mapa da 161 minutos a cualquier hospital público II o III. La comparación completa, la calibración y un análisis de sensibilidad están en **[VALIDACION.md](VALIDACION.md)**.
 
 ### Límites
 
@@ -105,7 +112,7 @@ Los datos que usa la página están en `datos/v/` (columnas nacionales: posicion
 
 ## Cómo citar
 
-open-good-works (2026). *Acceso a salud en Perú: tiempo de viaje a postas y hospitales públicos* (versión 1.5.1) [Conjunto de datos]. Zenodo. https://doi.org/10.5281/zenodo.24947269
+open-good-works (2026). *Acceso a salud en Perú: tiempo de viaje a postas y hospitales públicos* (versión 1.6) [Conjunto de datos]. Zenodo. https://doi.org/10.5281/zenodo.24947269
 
 Los datos de citación están en [`CITATION.cff`](CITATION.cff) (GitHub muestra el botón "Cite this repository"). Cada versión publicada se archiva en Zenodo. El DOI [10.5281/zenodo.24947269](https://doi.org/10.5281/zenodo.24947269) apunta siempre a la versión más reciente.
 
@@ -115,9 +122,11 @@ Los datos de citación están en [`CITATION.cff`](CITATION.cff) (GitHub muestra 
 |---|---|---|
 | [RENIPRESS, SUSALUD](https://www.datosabiertos.gob.pe/dataset/registro-nacional-de-entidades-prestadoras-de-servicios-de-salud-renipress) | Establecimientos | Datos abiertos del Estado peruano |
 | [Centros Poblados, IGN](https://www.datosabiertos.gob.pe/dataset/dataset-centros-poblados) | Centros poblados | Datos abiertos del Estado peruano |
-| [Overture Maps](https://overturemaps.org) (transporte, agua, divisiones) | Caminos, ríos, población provincial | ODbL (© colaboradores de OpenStreetMap) y CDLA |
+| [Overture Maps](https://overturemaps.org) (transporte, agua, divisiones) | Caminos, ríos, límites provinciales | ODbL (© colaboradores de OpenStreetMap) y CDLA |
 | [Microsoft RoadDetections](https://github.com/microsoft/RoadDetections) (28/04/2025) | Caminos que faltan en OpenStreetMap | ODbL |
 | [Meta / CIESIN HRSL](https://dataforgood.facebook.com/dfg/tools/high-resolution-population-density-maps) v1.5 | Población | CC BY 4.0 |
+| INEI, censo 2017 y proyección 2022 por provincia (tomadas de [citypopulation.de](https://www.citypopulation.de/en/peru/admin)) | Población total de cada provincia | Datos públicos del INEI |
+| SUSALUD, atenciones por establecimiento (leídas en [datacloud.pe](https://datacloud.pe)) | Revisión de los hospitales de categoría "E" | Datos abiertos del Estado peruano |
 | Mapzen Terrain Tiles (AWS Open Data) | Elevación | Ver [atribuciones](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) |
 | [juaneladio/peru-geojson](https://github.com/juaneladio/peru-geojson) | Límites departamentales y distritales | Ver repositorio |
 
@@ -131,29 +140,30 @@ Los datos derivados (tiempos de viaje) se publican bajo la [ODbL](https://openda
 
 This map estimates travel time from each of Peru's ~135,000 populated places (*centros poblados*) to the nearest **health post**, **health centre**, **hospital** and **referral (level III) hospital**, counting public facilities or public + EsSalud (social security) facilities. It gives times by vehicle or boat and on foot, along with each place's estimated population. The web page is available in Spanish and English (button at the top right, or add `?lang=en` to the link).
 
-**Key results (v1.5.1, facility data as of 2026-11-30):**
-- 4.5 % of people (~1.5 million) live more than 1 hour from a public primary-care facility by vehicle or boat.
-- 13.6 % (~4.5 million) live more than 2 hours from a public hospital (level II or III).
-- 4.9 % (~1.6 million) live more than 2 hours from a public health centre (I-3 or higher), and 36.7 % (~12.2 million) more than 4 hours from a public referral hospital (III-1 or III-2).
-- Adding EsSalud changes little (4.5 % and 13.4 %), because nearly all its facilities are in towns that already have a public one; it helps most for referral hospitals (33.2 % more than 4 hours).
+**Key results (v1.6, facility data as of 2026-11-30):**
+- 4.3 % of people (~1.4 million) live more than 1 hour from a public primary-care facility by vehicle or boat.
+- 12.3 % (~4.1 million) live more than 2 hours from a public hospital (level II or III).
+- 4.7 % (~1.6 million) live more than 2 hours from a public health centre (I-3 or higher), and 31.8 % (~10.6 million) more than 4 hours from a public referral hospital (III-1 or III-2).
+- Adding EsSalud changes little (4.3 %, 12.2 % and, for referral hospitals, 31.7 %), because nearly all its facilities are in towns that already have a public one.
 
 **Method:**
-- **Facilities:** active general facilities from the RENIPRESS registry. Levels (each includes the higher ones): health post = I-1+, health centre = I-3+, hospital = II-1 to III-2, referral hospital = III-1/III-2. Specialised institutes ("E" categories, or names starting with "Instituto") are excluded. Public means MINSA, regional governments and municipalities; the second network adds EsSalud, which serves only its insured members. Since v1.5 a registry coordinate is kept if it falls in the facility's own district or near a place with the same name; otherwise the facility is located from another registry record or Overture Maps (41), a village with the same name (154) or the district capital (124). Another 52 are kept but flagged as doubtful, and 11 could not be placed.
+- **Facilities:** active general facilities from the RENIPRESS registry. Levels (each includes the higher ones): health post = I-1+, health centre = I-3+, hospital = II-1 to III-2, referral hospital = III-1/III-2. Specialised institutes (names starting with "Instituto") are excluded. Facilities in an "E" category (II-E, III-E) were reviewed one by one (v1.6): one counts as a hospital if it serves the whole population, has working emergency and inpatient services, and a published source confirms it performs surgery (9 public hospitals, listed with sources in [`entradas/HOSPITALES_E.csv`](entradas/HOSPITALES_E.csv)); 6 more count only as health centres, and 7 single-specialty ones do not count. EsSalud "E" hospitals have not been reviewed and do not count. Public means MINSA, regional governments and municipalities; the second network adds EsSalud, which serves only its insured members. Since v1.5 a registry coordinate is kept if it falls in the facility's own district or near a place with the same name; otherwise the facility is located from another registry record or Overture Maps (41), a village with the same name (154) or the district capital (124). Another 52 are kept but flagged as doubtful, and 11 could not be placed.
 - **Places:** 136,587 IGN populated places, with 1,733 duplicates removed.
 - **Network:** roads and rivers from OpenStreetMap via Overture Maps. Speeds depend on road class and surface, and slow down with terrain slope, with factor 1/(1 + 2·slope).
 - **Extra roads (v1.5):** about 14,400 km detected by Microsoft in aerial images and missing from OpenStreetMap. Lines that cross a mapped river are left out.
 - **Village access (v1.5):** long road stretches are cut every 250 m, so a village joins the nearest point of the road instead of the next junction.
 - **Checks:** compared with 146 trips reported by health offices and studies, plus 12 intercity trips (see VALIDACION.md). Unpaved and minor roads use 75 % of the class speed as a result.
+- **What changed in v1.6:** nine public hospitals that were left out now count, including Juanjuí and the main hospital of Huancayo, which puts about 240,000 people more than an hour closer to a hospital; and all 196 provinces now follow INEI's 2022 population projection (Callao had 257,919 people instead of 1,171,648). These are corrections, not better access on the ground.
 - **What changed in v1.5.1:** the population of the nine provinces of the Lima region was wrong in the source (Canta, for example, had 270,011 people) and now follows the 2017 census. Travel times are unchanged; people more than 1 hour from a health post go from 4.6 % to 4.5 %.
 - **What changed from v1.4.1 to v1.5 (6.0 % to 4.6 %):** a better calculation, not better access on the ground.
 - **Walking and boats:** walking follows Tobler's hiking function. Lowland rivers below 400 m are usable by boat at 16 km/h on named rivers and 8 km/h on others.
 - **Travel time:** multi-source Dijkstra. Since v1.3, disconnected road fragments in OSM are joined to the main network by a walking link, and vehicle-or-boat time is never longer than walking time.
 - **Confidence flag (`confianza`):** low if more than 5 km from a road or the implied straight-line speed is under 1 km/h (a sign of missing trails); medium if more than 2 km from a road, under 2 km/h, snapped to a road fragment, or the facility location is approximate; otherwise high.
-- **Population:** HRSL v1.5 aggregated to ~1 km and assigned to the nearest place (within 10 km) whose travel time is similar to the cell's own travel time, so city population is not counted in a remote hillside hamlet next to town. Each province is scaled to its census-based total, and implausible isolated dense cells (an HRSL artifact west and north of Iquitos) are moved to the nearest city. Since v1.4.1, HRSL is clipped to Peru at its native ~30 m resolution so border towns in Brazil and Colombia are not counted.
+- **Population:** HRSL v1.5 aggregated to ~1 km and assigned to the nearest place (within 10 km) whose travel time is similar to the cell's own travel time, so city population is not counted in a remote hillside hamlet next to town. Each province is scaled to INEI's 2022 projection, and the build stops if any province differs by more than 2 %; and implausible isolated dense cells (an HRSL artifact west and north of Iquitos) are moved to the nearest city. Since v1.4.1, HRSL is clipped to Peru at its native ~30 m resolution so border towns in Brazil and Colombia are not counted.
 
 **Benchmark and validation:** Carrasco-Escobar et al. (2020) report a median of 39 minutes to primary care per populated place; this map gives 43. Calibration trips, the full comparison and a sensitivity analysis are in [VALIDACION.md](VALIDACION.md).
 
-**Citation:** open-good-works (2026). *Acceso a salud en Perú: tiempo de viaje a postas y hospitales públicos* (version 1.5.1) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.24947269. The DOI always resolves to the latest version; details in [`CITATION.cff`](CITATION.cff).
+**Citation:** open-good-works (2026). *Acceso a salud en Perú: tiempo de viaje a postas y hospitales públicos* (version 1.6) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.24947269. The DOI always resolves to the latest version; details in [`CITATION.cff`](CITATION.cff).
 
 **Limits:**
 - These are model estimates, not measurements.
