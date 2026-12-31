@@ -49,6 +49,10 @@ locate=Locator(rows,[(p[0],p[1],p[2],p[6],p[7][:6]) for p in raw])
 # Each public one is decided by hand from what it does, with its sources, in entradas/HOSPITALES_E.csv (rule in the README).
 RANK={'I-1':1,'I-2':2,'I-3':3,'I-4':4,'II-1':5,'II-2':6,'III-1':7,'III-2':8}
 HE={r['codigo_renipress']:r for r in csv.DictReader(open(os.path.join(ENTRADAS,'HOSPITALES_E.csv'),encoding='utf-8'))}
+# v1.7: rural clinics whose registry point is wrong inside their own district: households of the INEI survey (ENAHO, GPS) say they live
+# minutes from the clinic, kilometres away from the registry point, and the village map or a second survey year agrees.
+# A correction is ignored as soon as the registry changes the coordinate.
+UB={r['codigo_renipress']:r for r in csv.DictReader(open(os.path.join(ENTRADAS,'UBICACIONES_CORREGIDAS.csv'),encoding='utf-8'))}
 AS={'alta_complejidad':7,'hospital':5,'centro_salud':4,'no':0}; seen=set(); unk=[]
 for x in rows:
     if x['ESTADO']!='ACTIVO': continue
@@ -59,15 +63,16 @@ for x in rows:
     if re.match(r'(INSTITUTO|IRO\b)',x['NOMBRE'].strip().upper()): general=False
     lvl = 2 if cat in('II-1','II-2','III-1','III-2') else (1 if cat.startswith('I-') else 0)
     rank=RANK.get(cat,0)
-    if pub and general and cat in('II-E','III-E'):
-        h=HE.get(x['COD_IPRESS'])
+    es=x['INSTITUCION']=='ESSALUD'; h=HE.get(x['COD_IPRESS'])
+    if (pub or es) and general and (cat in('II-E','III-E') or (es and h)):   # v1.7: EsSalud too, including three general hospitals with no category
         if h: seen.add(x['COD_IPRESS']); rank=AS[h['cuenta_como']]; lvl=2 if rank>=5 else 1 if rank else 0
         else: unk.append(x['COD_IPRESS']+' '+x['NOMBRE'])
     try: lat,lon=float(x['NORTE']),float(x['ESTE']); ok=inpe(lat,lon)
     except: ok=False
     fx=0
     if (pub or x['INSTITUCION']=='ESSALUD') and general and lvl>=1:   # relocate public and EsSalud care facilities with bad coordinates
-        loc=locate(x)
+        u=UB.get(x['COD_IPRESS'])
+        loc=(float(u['lat']),float(u['lon']),3) if u and (x['NORTE'],x['ESTE'])==(u['norte_registro'],u['este_registro']) else locate(x)
         if loc: lat,lon,fx=loc; ok=True; fixc[['registry','village name','district capital','other open source','registry, doubtful'][fx]]+=1
         else: ok=False; fixc['dropped, no location']+=1
     if not ok: continue

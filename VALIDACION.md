@@ -1,6 +1,6 @@
 # Validación / Validation
 
-Versión 1.6 (establecimientos RENIPRESS al 30/11/2026). *English summary at the end.*
+Versión 1.7 (establecimientos RENIPRESS al 30/11/2026). *English summary at the end.*
 
 Este mapa es un modelo. Esta página reúne todo lo que se ha comprobado sobre sus resultados, y lo que todavía no, para que cada usuario decida cuánto confiar en él.
 
@@ -8,14 +8,15 @@ Este mapa es un modelo. Esta página reúne todo lo que se ha comprobado sobre s
 
 | Comprobación | Resultado |
 |---|---|
-| **146 viajes reportados** por oficinas de salud y estudios (sección 1b) | Viajes en vehículo de 1 h o más: 88 % dentro de un factor de 1.5 (81 % en la 1.4.1). Viajes cortos, a pie y en bote: bastante peor |
+| **32,929 respuestas de la encuesta de hogares del INEI** (sección 1a) | Mediana a la posta: 13 min en el modelo y 10 en la encuesta (5 min en la 1.6). Dentro de un factor de 2: 55 % a postas y 62 % a hospitales en 2024 (34 y 36 % en la 1.6) |
+| **146 viajes reportados** por oficinas de salud y estudios (sección 1b) | Viajes en vehículo de 1 h o más: 95 % dentro de un factor de 1.5 (88 % en la 1.6). Viajes cortos y a pie: bastante peor |
 | 12 viajes entre ciudades | Error típico ~7 % (9 % en la 1.4.1); el modelo queda en promedio 4 % por debajo |
-| Comparación con Carrasco-Escobar y col. (2020) | Mismo orden de magnitud; este mapa da tiempos más altos a postas (43 vs 39 min) y a hospitales (161 vs 152 min) |
-| Sensibilidad al factor de pendiente (K = 1 a 3) | Personas a más de 1 h de una posta: 1.26 a 1.59 millones (3.8 a 4.7 %) |
-| Cálculo por celda de población en vez de por centro poblado | 5.3 % a más de 1 h (frente a 4.3 %) |
-| Centros poblados con confianza baja | 3,758 de 134,854 (unas 112,000 personas) |
+| Comparación con Carrasco-Escobar y col. (2020) | Mismo orden de magnitud; este mapa da tiempos más altos a postas (52 vs 39 min) y a hospitales (170 vs 152 min); 9 minutos son de espera |
+| Sensibilidad al factor de pendiente (K = 1 a 3) | Personas a más de 1 h de una posta: 1.59 a 1.93 millones (4.8 a 5.8 %) |
+| Cálculo por celda de población en vez de por centro poblado | 7.5 % a más de 1 h (frente a 5.3 %) |
+| Centros poblados con confianza baja | 3,736 de 134,854 (unas 111,000 personas) |
 | Población de las 196 provincias contra el INEI (sección 3b) | Todas coinciden con la proyección 2022; las 27 con dato publicado del censo 2025 están dentro de 13 % |
-| Hospitales de categoría "E", revisados uno por uno (sección 3c) | 9 de 22 cuentan como hospital |
+| Hospitales de categoría "E", revisados uno por uno (sección 3c) | 9 de 22 públicos y 4 de 16 de EsSalud cuentan como hospital |
 | Comparación con el mapa mundial del Malaria Atlas Project (Weiss y col., 2020) | **Pendiente** |
 
 ## 1. Calibración con viajes entre ciudades
@@ -37,7 +38,31 @@ La velocidad en vehículo se divide entre (1 + K × pendiente). K = 2 se eligió
 | Ayacucho – Lima | 9.5 | 9.5 |
 | Tarapoto – Yurimaguas | 2.4 | 2.5 |
 
+Los tiempos de esta tabla son solo de manejo: no incluyen los 9 minutos de la versión 1.7.
+
 **Límite:** son viajes largos por carreteras principales. No validan los tramos rurales; para eso está la sección 1b.
+
+## 1a. Encuesta de hogares del INEI (versión 1.7)
+
+La ENAHO pregunta cada año a miles de hogares "Generalmente, ¿cuánto tiempo demora para llegar al establecimiento de salud donde acudió?". Se comparó cada respuesta con el tiempo del modelo desde el lugar de la encuesta hasta el establecimiento más cercano del tipo que la persona mencionó: 22,802 respuestas sobre postas y centros de salud y 10,127 sobre hospitales, de 2019 y 2024.
+
+**Ajuste:** el modelo daba 3 a 7 minutos en viajes cortos donde la gente responde 10 a 15. Se probó sumar un tiempo fijo a los viajes en vehículo, usando solo 2019 y viajes de hasta 45 minutos: el mejor valor fue 9 minutos (entre 8 y 11 casi no hay diferencia). Las respuestas de 2024 no se usaron para elegirlo:
+
+| Respuestas de 2024 | N.º | Mediana reportada | Mediana 1.6 | Mediana 1.7 | Dentro de ×2, 1.6 | Dentro de ×2, 1.7 |
+|---|---|---|---|---|---|---|
+| Posta o centro de salud, ciudad | 2,672 | 10 min | 4 | 11 | 24 % | 58 % |
+| Posta o centro de salud, pueblo | 3,005 | 10 min | 4 | 9 | 33 % | 61 % |
+| Posta o centro de salud, campo | 4,721 | 15 min | 12 | 21 | 40 % | 49 % |
+| Hospital, ciudad | 2,887 | 15 min | 7 | 16 | 33 % | 67 % |
+| Hospital, pueblo | 1,069 | 20 min | 17 | 26 | 40 % | 53 % |
+| Hospital, campo | 427 | 30 min | 46 | 55 | 46 % | 56 % |
+
+- **Cuánto se puede pedir:** personas del mismo lugar tampoco responden igual. En las postas, solo el 78 % de las respuestas está dentro de ×2 de la mediana de sus vecinos.
+- **Porcentaje a más de 1 hora de su posta:** 4.2 % según la encuesta de 2024 y 4.1 % según el modelo en los mismos lugares.
+- **Sesgo:** la encuesta solo incluye a quienes fueron a atenderse, y quien vive lejos va menos. Por eso los tiempos a hospital del modelo salen más altos en pueblos y campo.
+- **Años descartados:** en 2017, 2018, 2022 y 2023 las coordenadas publicadas no guardan relación con los tiempos en el campo, así que no se usaron.
+- **Postas mal ubicadas:** la encuesta mostró pueblos donde la gente tarda 5 minutos y el registro pone la posta a 10 o 30 km. Se corrigieron 20 casos, solo cuando hay al menos dos hogares y otra fuente que coincide.
+- **Resultado por grupo y código:** [`datos/descargas/validacion_encuesta_inei.csv`](datos/descargas/validacion_encuesta_inei.csv) y `scripts/valida_encuesta.py`. No se publican respuestas de hogares.
 
 ## 1b. Viajes reportados por oficinas de salud y estudios (versión 1.5)
 
@@ -53,9 +78,19 @@ Se reunieron 158 viajes publicados, casi todos entre un pueblo o posta y otro es
 | Bote común | 18 | 1.32 | 1.37 | ×1.32 | ×1.37 | 61 % | 83 % |
 | Lancha rápida | 3 | 2.66 | 2.08 | ×2.66 | ×2.08 | 0 % | 0 % |
 
+**Con los 9 minutos de la versión 1.7** (estos viajes no se usaron para elegirlos):
+
+| Viajes en vehículo | N.º | Razón 1.6 | Razón 1.7 | Dentro de ×1.5, 1.6 | Dentro de ×1.5, 1.7 |
+|---|---|---|---|---|---|
+| 1 h o más | 57 | 0.92 | 1.00 | 88 % | 95 % |
+| 30 a 59 min | 27 | 0.69 | 0.99 | 33 % | 63 % |
+| Menos de 30 min | 15 | 1.09 | 1.70 | 53 % | 33 % |
+
+Los viajes de menos de 30 minutos empeoran: parecen tiempos de manejo de un vehículo de salud, sin espera. En bote, de 17 viajes con ruta, los que quedan dentro de ×1.5 pasan de 88 a 82 %. A pie no cambia.
+
 **Dónde falla el modelo:**
 
-- **Viajes cortos en vehículo:** calcula menos tiempo que el reportado (por ejemplo, La Querencia – Huaral: 10 min contra 30). El modelo no incluye esperas, paradas ni tráfico.
+- **Viajes cortos en vehículo:** calcula menos tiempo que el reportado (por ejemplo, La Querencia – Huaral: 10 min contra 30). Hasta la versión 1.6 el modelo no incluía esperas. Sigue sin incluir paradas ni tráfico.
 - **A pie:** calcula más tiempo que el reportado. Faltan senderos y atajos en el mapa. Varios documentos parecen usar una regla fija (10 min por km), así que el dato reportado tampoco es una medición exacta.
 - **Lancha rápida:** el modelo solo tiene botes comunes, y los viajes en lancha rápida toman la mitad o menos.
 - **Caminos que aún faltan:** Yaurin – Conchamarca sale en 165 min contra 30 reportados, por un rodeo de más de 20 km. Huaysi – Nuevo Valentín no tiene ruta en el modelo.
@@ -74,14 +109,14 @@ Se reunieron 158 viajes publicados, casi todos entre un pueblo o posta y otro es
 
 [Carrasco-Escobar y col. (2020)](https://pmc.ncbi.nlm.nih.gov/articles/PMC7524891/) calcularon el tiempo desde 145,134 localidades hasta establecimientos del MINSA y gobiernos regionales, con una superficie de fricción de 30 m en Google Earth Engine.
 
-| Medida (minutos, mediana y rango intercuartil) | Carrasco-Escobar 2020 | Este mapa v1.6 |
+| Medida (minutos, mediana y rango intercuartil) | Carrasco-Escobar 2020 | Este mapa v1.7 |
 |---|---|---|
-| Atención primaria, todas las localidades | 39 (20 a 93) | 43 (19 a 91) |
-| Hospital (nivel secundario en el estudio; II o III aquí) | 152 (75 a 251) | 161 (77 a 267) |
-| Atención primaria, zonas rurales | 85 | 46 |
-| Atención primaria, zonas urbanas | 16 | 8 |
-| Hospital, zonas rurales | 226 | 168 |
-| Hospital, zonas urbanas | 70 | 34 |
+| Atención primaria, todas las localidades | 39 (20 a 93) | 52 (28 a 99) |
+| Hospital (nivel secundario en el estudio; II o III aquí) | 152 (75 a 251) | 170 (86 a 276) |
+| Atención primaria, zonas rurales | 85 | 55 |
+| Atención primaria, zonas urbanas | 16 | 16 |
+| Hospital, zonas rurales | 226 | 177 |
+| Hospital, zonas urbanas | 70 | 43 |
 
 En este mapa, "urbano" es una aproximación: centros poblados con 500 o más personas estimadas (6,666 lugares). El estudio usa la clasificación oficial, así que las filas urbano/rural no son directamente comparables.
 
@@ -98,9 +133,9 @@ El factor K que reduce la velocidad en pendiente es el supuesto más influyente.
 
 | K | Mediana por centro poblado a posta | Personas a más de 1 h de una posta | Personas a más de 2 h de un hospital |
 |---|---|---|---|
-| 1.0 | 40 min | 1.26 millones (3.8 %) | 3.69 millones (11.1 %) |
-| **2.0 (usado)** | **43 min** | **1.43 millones (4.3 %)** | **4.11 millones (12.3 %)** |
-| 3.0 | 46 min | 1.59 millones (4.7 %) | 4.44 millones (13.3 %) |
+| 1.0 | 48 min | 1.59 millones (4.8 %) | 4.01 millones (12.0 %) |
+| **2.0 (usado)** | **52 min** | **1.77 millones (5.3 %)** | **4.41 millones (13.2 %)** |
+| 3.0 | 55 min | 1.93 millones (5.8 %) | 4.74 millones (14.2 %) |
 
 Las cifras nacionales cambian poco; el orden de las zonas más alejadas casi no cambia.
 
@@ -118,6 +153,8 @@ Una revisión independiente encontró que Juanjuí figuraba a 140 minutos de un 
 - **Cambio:** unas 240,000 personas quedan más de 1 hora más cerca de un hospital (provincias de Mariscal Cáceres, Bellavista, Islay, La Mar y Huallaga). Ningún centro poblado queda más lejos.
 - **Casos con servicio limitado:** Alto Inclán (Mollendo) programa cirugías solo dos días por semana, y Pacasmayo tenía en 2024 especialistas 12 horas al día. Cuentan como hospital, pero una emergencia quirúrgica puede terminar en otro.
 - **Casos por confirmar:** en Chalhuanca, Banda de Shilcayo, Simón Bolívar (Cajamarca), Municipal de Arequipa y Jesús Nazareno (Ayacucho) no se encontró una fuente que confirme cirugías. Solo Chalhuanca cambiaría los tiempos de forma importante.
+- **EsSalud (versión 1.7):** de 16 revisados, cuentan como hospital Huaraz, Chimbote, Huariaca y Virgen de la Puerta. En Sullana, Ferreñafe, Naylamp, Florencia de Mora y la Clínica Universitaria de Puno faltó confirmar la cirugía o la emergencia, y cuentan como centro de salud.
+- **Actividad de los demás hospitales:** entre los públicos de nivel II y III que no son "E", solo cuatro no reportan emergencias a SUSALUD entre 2024 y marzo de 2026: Atalaya, Llata y Especialidades de Sullana, que según noticias publicadas funcionan, y el antiguo Hospital Vitarte, reemplazado por el de Lima Este, a menos de 1 km.
 - **Fuentes:** noticias, informes públicos y actividad que cada establecimiento declara a SUSALUD. Dos cifras declaradas de emergencias (San Miguel y Chalhuanca) no son creíbles y no se usaron.
 
 ## 4. Revisiones internas (versiones 1.3 a 1.4.1)
@@ -142,13 +179,15 @@ Una revisión independiente encontró que Juanjuí figuraba a 140 minutos de un 
 
 ## English summary
 
+- **INEI household survey (v1.7):** 32,929 answers from 2019 and 2024 on how long people take to reach their clinic or hospital (section 1a). Nine minutes per vehicle trip, fitted to 2019 only, raise the 2024 answers within a factor of 2 from 34 to 55 % for clinics and from 36 to 62 % for hospitals; people in the same place agree with each other 78 % of the time. Among the 146 reported trips, vehicle trips of 1 h or more within a factor of 1.5 rise from 88 to 95 %, but those under 30 min get worse (53 to 33 %). The survey also exposed 20 misplaced rural clinics, now corrected. It only covers people who sought care, so it under-represents those far away.
 - **Reported trips (v1.5):** 146 trips published by health offices and studies (section 1b). Vehicle trips of 1 h or more: 88 % within a factor of 1.5 (81 % in v1.4.1). The model does poorly on short vehicle trips (40 % within ×1.5, it leaves out waiting and stops), walking (50 %, it is too slow) and speedboats (none of 3). These are stated times, not GPS measurements, and half of the vehicle trips come from one health network.
 - **Intercity trips:** 12 trips, ~7 % typical error (not used for the v1.5 adjustments).
 - **What changed the results:** villages now join the nearest point of a road rather than the nearest junction (51,503 places affected). Added roads (~14,400 km) bring 1,117 places more than 15 min closer but barely move national figures.
-- **Benchmark:** versus Carrasco-Escobar et al. (2020), median time to primary care is 43 vs 39 min and to hospital 161 vs 152 min (v1.6). Differences come from a denser 2025 IGN village layer, 2026 facility registry, OSM roads vs the MTC network, and a network model vs a raster friction surface (section 2).
-- **Sensitivity:** varying the slope factor K from 1 to 3 moves people >1 h from a public primary-care facility between 1.26 and 1.59 million (3.8 to 4.7 %). Computing times per ~1 km population cell instead of per village gives 5.3 % (4.3 % per village).
+- **Benchmark:** versus Carrasco-Escobar et al. (2020), median time to primary care is 52 vs 39 min and to hospital 170 vs 152 min (v1.7, including 9 minutes of waiting). Differences come from a denser 2025 IGN village layer, 2026 facility registry, OSM roads vs the MTC network, and a network model vs a raster friction surface (section 2).
+- **Sensitivity:** varying the slope factor K from 1 to 3 moves people >1 h from a public primary-care facility between 1.59 and 1.93 million (4.8 to 5.8 %). Computing times per ~1 km population cell instead of per village gives 7.5 % (5.3 % per village).
 - **Population check (v1.6):** all 196 provinces match INEI's 2022 projection, and the 27 provinces with published 2025 census counts are within 13 % of them. The build stops if a province is missing or off.
 - **"E"-category hospitals (v1.6):** all 22 public ones were reviewed; 9 count as hospitals. Two of them have limited surgery hours (Mollendo, Pacasmayo), and Chalhuanca is still to be confirmed.
+- **EsSalud hospitals (v1.7):** 16 reviewed with the same rule; Huaraz, Chimbote, Huariaca and Virgen de la Puerta count as hospitals.
 - **Population fix (v1.4.1):** HRSL is now clipped to Peru at its native ~30 m resolution, so Brazilian and Colombian border towns (Atalaia do Norte, Benjamin Constant, Tabatinga/Leticia) are no longer counted in Peruvian villages such as Amelia (was ~17,700 people). A known HRSL artifact west and north of Iquitos (~488,000 people) is now reassigned to the nearest city instead of the nearest district capital.
 - **Internal checks (v1.3):** 13,149 disconnected OSM road fragments joined to the main network; villages with implied straight-line speed under 1 km/h reduced from 2,116 to 1,589; vehicle time capped at walking time; population cells now go to a nearby village with similar access (this removed Lima's eastern edge from the top of the remote-village ranking); per-village confidence flag (98,409 high, 29,741 medium, 6,704 low). 57 of the top 60 villages in the priority ranking have medium or low confidence, so the ranking is a list of places to verify.
 - **Not yet done:** GPS-measured rural trips, and comparison with the Malaria Atlas Project global travel-time map.

@@ -1,0 +1,17 @@
+anio,destino,zona,respuestas,mediana_reportada,mediana_modelo,pct_dentro_x1.5,pct_dentro_x2,pct_reportado_mas_30_min,pct_modelo_mas_30_min,pct_reportado_mas_60_min,pct_modelo_mas_60_min
+2019,posta o centro de salud publico,ciudad,2512,10,10,42,62,5.0,0.1,1.5,0.0
+2019,posta o centro de salud publico,pueblo,3294,10,9,36,59,3.6,0.7,1.1,0.0
+2019,posta o centro de salud publico,campo,6598,20,22,28,45,29.4,39.1,11.1,14.2
+2019,posta o centro de salud publico,todas,12404,10,13,33,52,13.8,15.0,5.0,5.4
+2019,hospital publico o de EsSalud,ciudad,3639,15,15,46,68,17.3,3.5,3.9,0.5
+2019,hospital publico o de EsSalud,pueblo,1471,15,27,33,50,19.5,49.3,9.7,30.4
+2019,hospital publico o de EsSalud,campo,634,40,60,38,55,54.6,77.0,29.0,53.4
+2019,hospital publico o de EsSalud,todas,5744,15,17,42,62,19.7,17.3,6.5,9.8
+2024,posta o centro de salud publico,ciudad,2672,10,11,39,58,9.3,0.0,2.4,0.0
+2024,posta o centro de salud publico,pueblo,3005,10,9,40,61,4.3,0.5,1.8,0.1
+2024,posta o centro de salud publico,campo,4721,15,21,30,49,26.1,35.3,8.9,13.3
+2024,posta o centro de salud publico,todas,10398,10,13,35,55,12.9,11.0,4.2,4.1
+2024,hospital publico o de EsSalud,ciudad,2887,15,16,44,67,22.5,5.1,5.6,1.2
+2024,hospital publico o de EsSalud,pueblo,1069,20,26,37,53,25.0,43.8,9.8,26.8
+2024,hospital publico o de EsSalud,campo,427,30,55,38,56,50.9,73.1,21.8,50.2
+2024,hospital publico o de EsSalud,todas,4383,20,17,42,62,24.5,17.2,7.4,9.5

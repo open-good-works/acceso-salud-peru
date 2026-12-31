@@ -6,6 +6,9 @@ from scipy.spatial import cKDTree
 from common import *
 SITE=sys.argv[1]; MODE=sys.argv[2] if len(sys.argv)>2 else 'run'
 K=float(os.environ.get('K','2.0')); MINOR=float(os.environ.get('MINOR','0.75')); SCALE=float(os.environ.get('SCALE','1.0'))
+# v1.7: minutes added once to every trip by vehicle or boat (getting out, waiting for or finding a ride); fitted to the INEI household
+# survey ENAHO 2019 and checked with the 2024 answers and the reported trips (see VALIDACION.md). Walking trips do not get it.
+WAIT=float(os.environ.get('WAIT','9'))
 t0=time.time(); R=6371.0088
 # ---------- terrain
 M=np.load(os.path.join(CACHE,'elev_z10.npy')).astype(np.float32); Z,x0,y0=np.load(os.path.join(CACHE,'elev_z10_meta.npy')); n2=2**Z
@@ -140,7 +143,7 @@ if MODE=='viajes':
         do,io=tr.query(unit(o_[:,0],o_[:,1])); dd_,id_=tr.query(unit(d_[:,0],d_[:,1]))
         ex=offroad_min(o_[:,0],o_[:,1],ch2km(do))+offroad_min(d_[:,0],d_[:,1],ch2km(dd_))
         ud,inv=np.unique(id_,return_inverse=True); D=dijkstra(G,directed=True,indices=ud,limit=60*48)
-        for x,z in zip(w_,D[inv,io]+ex): out_.writerow(list(x.values())+[round(float(z),1)])
+        for x,z in zip(w_,D[inv,io]+ex): out_.writerow(list(x.values())+[round(float(z)+(0 if md=='a_pie' else WAIT),1)])
     print('trips done',round(time.time()-t0)); sys.exit()
 CJ=json.load(open(SITE+'/clinics.json')); C=CJ['C']; V=json.load(open(SITE+'/ccpp.json'))
 clat=np.array(C['lat'])/1e4; clon=np.array(C['lon'])/1e4; f=np.array(C['f'])
@@ -158,6 +161,7 @@ VP=pts(vlat,vlon)
 # HRSL population cells (~1 km): their own travel times are used to give each cell to a nearby village with similar access (population3.py)
 HG=np.load(os.path.join(CACHE,'hrsl_001.npy')); hy,hx=np.nonzero(HG>0); CP=pts(-19.0+(hy+.5)*0.01,-82.0+(hx+.5)*0.01)
 def run(ref,tedge,boat,PS=(VP,)):
+    wait=0 if tedge is twalk else WAIT
     m=len(ref); base=NN+NR if boat else NN; src=base+np.arange(m)
     ic_,oc_=(ic2,oc2) if boat else (ic,oc)
     ea,eb,et=(np.r_[a,ra,la_],np.r_[b,rb,lb_],np.r_[tedge,rt,lt_]) if boat else (a,b,tedge)
@@ -166,7 +170,7 @@ def run(ref,tedge,boat,PS=(VP,)):
     ct=cKDTree(unit(clat[ref],clon[ref])); res=[]
     for Q in PS:
         iv_,ov_=(Q['iv2'],Q['ov2']) if boat else (Q['iv'],Q['ov'])
-        tt=D[iv_]+ov_; who=S[iv_]-base
+        tt=D[iv_]+ov_+wait; who=S[iv_]-base
         dd,jj=ct.query(unit(Q['lat'],Q['lon'])); tw=ch2km(dd)*DET/Q['sp']*60
         use=~np.isfinite(tt)|(tw<tt); res.append((np.where(use,tw,tt),ref[np.where(use,jj,who).astype(int)]))
     return res
@@ -205,7 +209,7 @@ V['off']=[int(round(x*10)) for x in wv]
 V['boat']=[int(p<0.9*q)+2*int(h_<0.9*r_) for p,q,h_,r_ in zip(out['pcar'][0],out['proad'][0],out['hcar'][0],out['hroad'][0])]
 # confidence flag per village: 0 high, 1 medium, 2 low (see README "Confianza")
 fx=np.array(C['fx']); tp=out['pcar'][0]; d1=np.array(V['d1'])/10
-spd=np.where(tp>0,d1/np.maximum(tp,1e-6)*60,99); far=d1>3
+tp=np.maximum(tp-WAIT,0); spd=np.where(tp>0,d1/np.maximum(tp,1e-6)*60,99); far=d1>3
 low=(wv>5)|(far&(spd<1)); med=(wv>2)|(far&(spd<2))|(lab[iv]!=big)|np.isin(fx[out['pcar'][1]],(1,2,4))
 V['q']=[int(x) for x in np.where(low,2,np.where(med,1,0))]
 print('confianza alta/media/baja',np.bincount(V['q'],minlength=3))
